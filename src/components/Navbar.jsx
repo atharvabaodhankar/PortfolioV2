@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { X } from 'lucide-react';
 import TransitionLink from './TransitionLink';
 import useImagePreloader from '../hooks/useImagePreloader';
-import PreloadedImage from './PreloadedImage';
 
 // Import assets
 import heroImg from '../assets/imgs/hero.png';
@@ -39,6 +38,8 @@ const contentMap = {
   }
 };
 
+const IMAGE_URLS = Object.values(contentMap).map(content => content.image);
+
 gsap.registerPlugin(useGSAP);
 
 const Navbar = () => {
@@ -54,18 +55,16 @@ const Navbar = () => {
   const rightContentRef = useRef(null);
   const closeBtnRef = useRef(null);
 
-  // Extract all image URLs for preloading
-  const imageUrls = Object.values(contentMap).map(content => content.image);
-  const { allLoaded: imagesPreloaded, isImageLoaded } = useImagePreloader(imageUrls);
+  // Preload all preview images once with a stable URL list
+  useImagePreloader(IMAGE_URLS);
 
   // Add link preload tags to document head for critical images
   useEffect(() => {
-    const preloadLinks = imageUrls.map(url => {
+    const preloadLinks = IMAGE_URLS.map(url => {
       const link = document.createElement('link');
       link.rel = 'preload';
       link.as = 'image';
       link.href = url;
-      link.crossOrigin = 'anonymous';
       return link;
     });
 
@@ -80,7 +79,7 @@ const Navbar = () => {
         }
       });
     };
-  }, [imageUrls]);
+  }, []);
 
   const toggleNav = () => {
     setNavActive((prev) => !prev);
@@ -245,31 +244,10 @@ const Navbar = () => {
       handleMouseLeave(index);
   };
 
-  // Content Transition on Hover
+  // Content Transition on Hover — update activeLink immediately so fast hovers never race
   const handleLinkHover = (key) => {
       if (key === activeLink) return;
-      
-      // Animate Right Panel Content Change
-      const tl = gsap.timeline();
-      
-      tl.to(rightContentRef.current, {
-          scale: 1.02,
-          opacity: 0.6,
-          filter: 'blur(2px)',
-          duration: 0.4,
-          ease: 'power2.in',
-          onComplete: () => {
-            setActiveLink(key);
-          }
-      })
-      .to(rightContentRef.current, {
-          scale: 1,
-          opacity: 1,
-          filter: 'blur(0px)',
-          duration: 0.6,
-          ease: 'power3.out',
-          delay: 0.1
-      });
+      setActiveLink(key);
   };
 
   // Render
@@ -411,13 +389,20 @@ const Navbar = () => {
                 className="w-full h-full flex flex-col items-center justify-center p-12 relative"
             >
                 <div className="relative w-[80%] aspect-video shadow-2xl overflow-hidden rounded-lg bg-gray-200">
-                    <PreloadedImage
-                        key={activeLink}
-                        src={contentMap[activeLink]?.image}
-                        alt={activeLink}
-                        fallbackSrc={navImg}
-                        className="w-full h-full object-cover"
-                    />
+                    {Object.entries(contentMap).map(([key, content]) => (
+                      <img
+                        key={key}
+                        src={content.image}
+                        alt={content.text}
+                        loading="eager"
+                        decoding="async"
+                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${
+                          activeLink === key
+                            ? 'opacity-100 scale-100 z-10'
+                            : 'opacity-0 scale-105 z-0 pointer-events-none'
+                        }`}
+                      />
+                    ))}
                 </div>
                 <h3 className="mt-8 text-4xl font-arsenica text-gray-800 text-center transition-opacity duration-300">
                     {contentMap[activeLink]?.text}

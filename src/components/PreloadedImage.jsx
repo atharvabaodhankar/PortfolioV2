@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const PreloadedImage = ({ 
   src, 
@@ -9,14 +9,19 @@ const PreloadedImage = ({
   onError = null,
   ...props 
 }) => {
+  const imgRef = useRef(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageSrc, setImageSrc] = useState(src);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    setImageLoaded(false);
     setHasError(false);
     setImageSrc(src);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setImageLoaded(true);
+    } else {
+      setImageLoaded(false);
+    }
   }, [src]);
 
   const handleLoad = (e) => {
@@ -36,6 +41,7 @@ const PreloadedImage = ({
   return (
     <div className="relative w-full h-full">
       <img
+        ref={imgRef}
         src={imageSrc}
         alt={alt}
         className={`${className} transition-opacity duration-300 ${
