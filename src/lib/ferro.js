@@ -61,17 +61,18 @@ const Ferro = {
 
     const speed = speedMap[sp] || 0.16;
 
-    // Track active state
-    let isHidden = false;
+    // Track active state — stay hidden until first pointer move so it never sits on the hero portrait
+    let isHidden = true;
+    let hasMoved = false;
     let currentInteractiveEl = null;
     let currentScale = RESTING_SCALE;
 
-    // Initial positioning
+    // Initial positioning (hidden until user moves cursor)
     gsap.set(FerroMouseBall, {
       xPercent: -50,
       yPercent: -50,
-      scale: RESTING_SCALE,
-      opacity: 1,
+      scale: 0,
+      opacity: 0,
       x: window.innerWidth / 2,
       y: window.innerHeight / 2
     });
@@ -131,6 +132,12 @@ const Ferro = {
      * Mouse movement handler
      */
     const mouseMoveHandler = (e) => {
+      if (!hasMoved) {
+        hasMoved = true;
+        pos.x = e.clientX;
+        pos.y = e.clientY;
+        gsap.set(FerroMouseBall, { x: pos.x, y: pos.y });
+      }
       mouse.x = e.clientX;
       mouse.y = e.clientY;
 
