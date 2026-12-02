@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { Lock, Mail } from 'lucide-react';
+import SEO, { SITE_URL } from '../SEO';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -35,6 +36,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#EDECE7] flex items-center justify-center px-4">
+      <SEO title="Admin Login | Atharva Baodhankar" url={`${SITE_URL}/admin/login`} noindex />
       <div className="max-w-md w-full">
         {/* Header */}
         <div className="text-center mb-10">

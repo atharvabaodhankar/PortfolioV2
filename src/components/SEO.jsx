@@ -1,11 +1,14 @@
 import { Helmet } from 'react-helmet-async'
 
+export const SITE_URL = "https://www.atharvabaodhankar.me";
+
 export default function SEO({
   title = "Atharva Baodhankar — Web3 & Full Stack Developer",
-  description = "Atharva Baodhankar is a Web3 and full-stack developer from Solapur, India. Builder of ZKredential, erc4337-kit, Socio3, ChainVidya, and more.",
-  url = "https://atharvabaodhankar.me",
-  image = "https://atharvabaodhankar.me/og-image.png",
-  type = "website"
+  description = "Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications.",
+  url = `${SITE_URL}/`,
+  image = `${SITE_URL}/og-image.png`,
+  type = "website",
+  noindex = false
 }) {
   return (
     <Helmet>
@@ -30,7 +33,7 @@ export default function SEO({
       <meta name="twitter:creator" content="@atharvabaodhankar" />
 
       {/* Indexing */}
-      <meta name="robots" content="index, follow" />
+      <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
       <meta name="author" content="Atharva Baodhankar" />
       <meta name="keywords" content="Atharva Baodhankar, Web3 developer, blockchain developer, Solapur, MITAOE, ZKredential, erc4337-kit, Socio3, ChainVidya, full stack developer India" />
     </Helmet>

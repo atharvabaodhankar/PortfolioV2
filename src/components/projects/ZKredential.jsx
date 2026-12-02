@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import SEO from '../SEO';
+import SEO, { SITE_URL } from '../SEO';
 import TransitionLink from '../TransitionLink';
 import { ArrowLeft, ExternalLink, Github, ShieldCheck, Cpu, Code2, Award, Info } from 'lucide-react';
 import gsap from 'gsap';
@@ -63,7 +63,7 @@ template VerifyCredential() {
       <SEO
         title="ZKredential — Decentralized Academic Credentials | Atharva Baodhankar"
         description="ZKredential is a ZK proof-based academic credential system using Circom, Groth16, and ERC-5192 soulbound NFTs on Polygon Amoy. Built by Atharva Baodhankar. Top-15 at Velora 1.0 hackathon."
-        url="https://atharvabaodhankar.me/projects/zkredential"
+        url={`${SITE_URL}/projects/zkredential`}
         type="article"
       />
 

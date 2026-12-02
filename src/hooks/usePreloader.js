@@ -7,7 +7,7 @@ export const usePreloader = (onComplete, criticalImages = []) => {
   const [fontsReady, setFontsReady] = useState(false);
 
   useEffect(() => {
-    const minPreloaderTime = 4000; // Slightly longer for better experience
+    const minPreloaderTime = 1200; // Fast preloader so content and LCP are not delayed
     const startTime = Date.now();
     
     let allImagesLoaded = false;

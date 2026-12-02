@@ -60,7 +60,7 @@ const Hero = () => {
     <header id="hero" ref={heroRef} className="h-screen flex items-center justify-center relative bg-white">
       <div className="hero flex items-center justify-center flex-col">
         {/* Semantic H1 for screen readers and SEO crawlers */}
-        <h1 className="sr-only">Atharva Baodhankar</h1>
+        <h1 className="sr-only">Atharva Baodhankar — Web3 &amp; Full Stack Developer</h1>
         
         {/* Visual elements for layout and GSAP animation */}
         <div aria-hidden="true" className="visual-h1 hero-hover text-[13vw] md:text-[7vw] font-light -mb-8 md:-mb-20 z-[2] select-none font-arsenica text-[#1a1a1a]">

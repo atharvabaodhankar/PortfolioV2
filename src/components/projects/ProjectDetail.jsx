@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import ZKredential from './ZKredential';
 import ProjectPlaceholder from './ProjectPlaceholders';
-import SEO from '../SEO';
+import SEO, { SITE_URL } from '../SEO';
 import TransitionLink from '../TransitionLink';
 import { ArrowLeft, ExternalLink, Github, Cpu, ShieldCheck, Info } from 'lucide-react';
 import gsap from 'gsap';
@@ -100,7 +100,7 @@ export default function ProjectDetail() {
       <SEO
         title={`${project.title} | Atharva Baodhankar`}
         description={project.subtitle || project.description || `Case study for ${project.title}. Built by Atharva Baodhankar.`}
-        url={`https://atharvabaodhankar.me/projects/${lowerSlug}`}
+        url={`${SITE_URL}/projects/${lowerSlug}`}
         image={project.image_url}
         type="article"
       />

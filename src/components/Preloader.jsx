@@ -130,23 +130,23 @@ const Preloader = ({ progress = 0 }) => {
         
         {/* Main Typography */}
         <div className="mb-4 md:mb-8 overflow-hidden">
-          <h1 className="preloader-text text-[12vw] sm:text-[10vw] md:text-[8vw] lg:text-[6rem] xl:text-[8rem] font-black text-white leading-[0.8] tracking-[-0.05em]" style={{ fontFamily: "'Impact', 'Arial Black', sans-serif" }}>
+          <p className="preloader-text text-[12vw] sm:text-[10vw] md:text-[8vw] lg:text-[6rem] xl:text-[8rem] font-black text-white leading-[0.8] tracking-[-0.05em]" style={{ fontFamily: "'Impact', 'Arial Black', sans-serif" }}>
             {"CRAFTING".split("").map((char, i) => (
               <span key={i} className="inline-block char-animate" style={{animationDelay: `${i * 0.1}s`}}>
                 {char}
               </span>
             ))}
-          </h1>
+          </p>
         </div>
         
         <div className="mb-8 md:mb-16 overflow-hidden">
-          <h2 className="preloader-text text-[12vw] sm:text-[10vw] md:text-[8vw] lg:text-[6rem] xl:text-[8rem] font-thin text-white leading-[0.8] tracking-[0.1em] italic" style={{ fontFamily: "'Playfair Display', serif" }}>
+          <p className="preloader-text text-[12vw] sm:text-[10vw] md:text-[8vw] lg:text-[6rem] xl:text-[8rem] font-thin text-white leading-[0.8] tracking-[0.1em] italic" style={{ fontFamily: "'Playfair Display', serif" }}>
             {"EXPERIENCE".split("").map((char, i) => (
               <span key={i} className="inline-block char-animate" style={{animationDelay: `${(i + 8) * 0.1}s`}}>
                 {char}
               </span>
             ))}
-          </h2>
+          </p>
         </div>
 
         {/* Subtitle */}

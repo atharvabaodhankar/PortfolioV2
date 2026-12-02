@@ -5,6 +5,7 @@ import { LoaderProvider, useLoader } from './context/LoaderContext';
 import { usePreloader } from './hooks/usePreloader';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
+import SEO, { SITE_URL } from './components/SEO';
 import Hero from './components/Hero';
 import { TransitionProvider } from './context/TransitionContext';
 import TransitionOverlay from './components/TransitionOverlay';
@@ -97,10 +98,11 @@ function PortfolioPage() {
   useEffect(() => {
     if (!isLoaded) return;
 
+    let timer;
     // Initialize Mouse Follower after loading (desktop only)
     if (window.matchMedia('(min-width: 768px)').matches) {
       // Small delay to ensure all DOM elements are rendered
-      const timer = setTimeout(() => {
+      timer = setTimeout(() => {
         // Smooth trailing Ferro.mouseFollower - Only target important interactive elements
         const cursor = FerroLib.mouseFollower(2, "14px", true, [
           ".nav-btn", ".hero-hover", ".ferro-btn",
@@ -110,18 +112,10 @@ function PortfolioPage() {
         // Store cursor instance for cleanup
         window.ferroCursor = cursor;
       }, 100);
-      
-      // Cleanup
-      return () => {
-        clearTimeout(timer);
-        if (window.ferroCursor) {
-          window.ferroCursor.destroy();
-          window.ferroCursor = null;
-        }
-      };
     }
 
-    // ScrollTrigger refresh on window resize
+    // ScrollTrigger refresh on load & window resize
+    ScrollTrigger.refresh();
     const handleResize = () => {
       ScrollTrigger.refresh();
     };
@@ -129,29 +123,35 @@ function PortfolioPage() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      if (timer) clearTimeout(timer);
+      if (window.ferroCursor) {
+        window.ferroCursor.destroy();
+        window.ferroCursor = null;
+      }
       window.removeEventListener('resize', handleResize);
     };
   }, [isLoaded]);
 
   return (
     <>
+      <SEO
+        title="Atharva Baodhankar — Web3 & Full Stack Developer"
+        description="Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications."
+        url={`${SITE_URL}/`}
+      />
       <Preloader progress={progress} />
-      {isLoaded && (
-        <>
-          <Navbar />
-          <main id="main">
-            <Hero />
-            <About />
-            <Skills />
-            <Marquee />
-            <Education />
-            <Certifications />
-            <Projects />
-            <Work />
-            <Footer />
-          </main>
-        </>
-      )}
+      <Navbar />
+      <main id="main">
+        <Hero />
+        <About />
+        <Skills />
+        <Marquee />
+        <Education />
+        <Certifications />
+        <Projects />
+        <Work />
+        <Footer />
+      </main>
     </>
   );
 }

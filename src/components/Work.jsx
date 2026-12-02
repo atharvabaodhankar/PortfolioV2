@@ -243,11 +243,11 @@ const Work = () => {
             
             {/* Headline with Scramble Effect */}
             <div className="space-y-4 sm:space-y-6">
-              <h1 className="work-headline font-arsenica text-[2.5rem] xs:text-[3rem] sm:text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] xl:text-[6.5rem] 2xl:text-[7.5rem] leading-[0.85] sm:leading-[0.9] tracking-tight text-gray-900">
+              <h2 className="work-headline font-arsenica text-[2.5rem] xs:text-[3rem] sm:text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] xl:text-[6.5rem] 2xl:text-[7.5rem] leading-[0.85] sm:leading-[0.9] tracking-tight text-gray-900">
                 Let's create
                 <br />
                 something together
-              </h1>
+              </h2>
               
               <div className="w-16 sm:w-20 md:w-24 h-0.5 sm:h-1 bg-gradient-to-r from-gray-900 to-gray-600 rounded-full"></div>
             </div>

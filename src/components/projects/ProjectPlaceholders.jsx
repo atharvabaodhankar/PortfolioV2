@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import SEO from '../SEO';
+import SEO, { SITE_URL } from '../SEO';
 import TransitionLink from '../TransitionLink';
 import { ArrowLeft, ExternalLink, Github, Cpu, ShieldCheck, Mail, Navigation, GraduationCap, Info } from 'lucide-react';
 import gsap from 'gsap';
@@ -155,7 +155,7 @@ export default function ProjectPlaceholder() {
       <SEO
         title={project.seoTitle}
         description={project.seoDescription}
-        url={`https://atharvabaodhankar.me/projects/${slug}`}
+        url={`${SITE_URL}/projects/${slug}`}
         type="article"
       />
 

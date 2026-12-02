@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       // Prevent Ctrl/Cmd + Wheel zooming
       document.addEventListener('wheel', function(e) {
@@ -42,9 +42,28 @@
         e.preventDefault();
       });
     </script>
-    <title>
-      Atharva || Portfolio
-    </title>
+    <title>Atharva Baodhankar — Web3 &amp; Full Stack Developer</title>
+    <meta name="description" content="Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications." />
+    <meta name="keywords" content="Atharva Baodhankar, Web3 developer, blockchain developer, Solapur, MITAOE, ZKredential, erc4337-kit, Socio3, ChainVidya, full stack developer India" />
+    <meta name="author" content="Atharva Baodhankar" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.atharvabaodhankar.me/" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Atharva Baodhankar — Web3 &amp; Full Stack Developer" />
+    <meta property="og:description" content="Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications." />
+    <meta property="og:url" content="https://www.atharvabaodhankar.me/" />
+    <meta property="og:image" content="https://www.atharvabaodhankar.me/og-image.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Atharva Baodhankar" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Atharva Baodhankar — Web3 &amp; Full Stack Developer" />
+    <meta name="twitter:description" content="Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications." />
+    <meta name="twitter:image" content="https://www.atharvabaodhankar.me/og-image.png" />
+    <meta name="twitter:creator" content="@atharvabaodhankar" />
     
     <!-- Font preloading -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,36 +78,50 @@
       }
     </style>
     
-    <!-- JSON-LD Structured Data (Person Schema) -->
+    <!-- JSON-LD Structured Data (Person & WebSite Schema) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Atharva Baodhankar",
-      "url": "https://atharvabaodhankar.me",
-      "image": "https://atharvabaodhankar.me/og-image.png",
-      "sameAs": [
-        "https://in.linkedin.com/in/atharva-baodhankar",
-        "https://github.com/atharvabaodhankar"
-      ],
-      "jobTitle": "Web3 & Full Stack Developer",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Freelance / Open Source"
-      },
-      "alumniOf": {
-        "@type": "CollegeOrUniversity",
-        "name": "MIT Academy of Engineering, Pune"
-      },
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Solapur",
-        "addressRegion": "Maharashtra",
-        "addressCountry": "IN"
-      },
-      "knowsAbout": [
-        "Web3", "Blockchain", "Zero Knowledge Proofs", "ERC-4337",
-        "React", "Next.js", "Solidity", "IPFS", "Full Stack Development"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://www.atharvabaodhankar.me/#person",
+          "name": "Atharva Baodhankar",
+          "url": "https://www.atharvabaodhankar.me/",
+          "image": "https://www.atharvabaodhankar.me/og-image.png",
+          "sameAs": [
+            "https://in.linkedin.com/in/atharva-baodhankar",
+            "https://github.com/atharvabaodhankar"
+          ],
+          "jobTitle": "Web3 & Full Stack Developer",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Freelance / Open Source"
+          },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "MIT Academy of Engineering, Pune"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Solapur",
+            "addressRegion": "Maharashtra",
+            "addressCountry": "IN"
+          },
+          "knowsAbout": [
+            "Web3", "Blockchain", "Zero Knowledge Proofs", "ERC-4337",
+            "React", "Next.js", "Solidity", "IPFS", "Full Stack Development"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.atharvabaodhankar.me/#website",
+          "url": "https://www.atharvabaodhankar.me/",
+          "name": "Atharva Baodhankar Portfolio",
+          "publisher": {
+            "@id": "https://www.atharvabaodhankar.me/#person"
+          }
+        }
       ]
     }
     </script>

@@ -6,6 +6,7 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 import { throttle } from 'lodash';
 import Footer from './Footer';
 import Navbar from './Navbar';
+import SEO, { SITE_URL } from './SEO';
 import { useTransition } from '../context/TransitionContext';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -373,6 +374,11 @@ const ProjectsArchive = () => {
 
   return (
     <>
+      <SEO
+        title="Projects Archive — Atharva Baodhankar"
+        description="Explore Web3, blockchain, zero-knowledge proof, and full-stack software projects built by Atharva Baodhankar."
+        url={`${SITE_URL}/projects`}
+      />
       <Navbar />
       <main id="main" ref={containerRef} className="relative min-h-screen bg-[#FAFAF9] text-[#1C1917] overflow-hidden selection:bg-[#1C1917] selection:text-white">
       

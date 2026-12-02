@@ -18,10 +18,10 @@ const Marquee = () => {
         xPercent: -100,
         repeat: -1,
         duration: 50,
-        ease: 'linear',
-      }).totalProgress(0.5);
-
-      gsap.set('.marquee_inner', { xPercent: -50 });
+        ease: 'none',
+      });
+      // Start mid-stream with plenty of backward headroom so reversing on scroll-up never hits 0
+      tween.totalTime(tween.duration() * 1000);
 
       const handleScroll = () => {
         const newScroll = window.scrollY;
@@ -79,7 +79,11 @@ const Marquee = () => {
     >
       <div className="marquee_inner flex w-fit whitespace-nowrap">
         {[0, 1].map((partKey) => (
-          <div key={partKey} className="marquee_part flex items-center flex-shrink-0">
+          <div
+            key={partKey}
+            aria-hidden={partKey === 1}
+            className="marquee_part flex items-center flex-shrink-0"
+          >
             {quotes.map((quote, i) => (
               <div key={i} className="flex items-center">
                 <span className="font-arsenica px-9">{quote}</span>

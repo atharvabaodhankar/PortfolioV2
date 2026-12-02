@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://atharvabaodhankar.me/sitemap.xml
+Sitemap: https://www.atharvabaodhankar.me/sitemap.xml
