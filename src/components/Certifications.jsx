@@ -1,26 +1,34 @@
-import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import SplitText from 'gsap/SplitText';
 import { Flip } from 'gsap/all';
-import { ArrowUpRight, Copy, Check, ShieldCheck, Maximize2, X } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck, X } from 'lucide-react';
+import { scrambleTextOnce } from '../lib/scramble';
 
 import cloudPracImg from '../assets/imgs/aws-cloud-practitioner.jpg';
 import aiPracImg from '../assets/imgs/aws-ai-practitioner.jpg';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP, Flip);
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip, useGSAP);
+
+// ============================================================================
+// Tuning Constants
+// ============================================================================
+const PREVIEW_LAG = 0.35; // Inertial cursor lag (seconds)
+const PREVIEW_ROTATE_MAX = 8; // Max ±deg tilt from cursor velocity
+const DIM_OPACITY = 0.25;
+const SCRAMBLE_DURATION = 0.75;
 
 /* ------------------------------------------------------------------ */
-/* Data                                                                */
+/* Data — Add new certificates here; layout scales automatically      */
 /* ------------------------------------------------------------------ */
-
 const certificationsData = [
   {
     id: 'cloud-practitioner',
     code: 'AWS CLF-C02',
-    category: 'Cloud Infrastructure & Architecture',
     title: 'AWS Certified Cloud Practitioner',
-    issuer: 'Amazon Web Services (AWS)',
+    issuer: 'Amazon Web Services',
     issueDate: 'Sep 2026',
     expiryDate: 'Sep 2029',
     issued: new Date(2026, 8, 1),
@@ -29,23 +37,15 @@ const certificationsData = [
     credlyUrl:
       'https://www.credly.com/badges/75af1cbd-0f22-451c-9c2b-ba7c12f70a11/linked_in_profile',
     image: cloudPracImg,
-    tint: 'radial-gradient(60% 60% at 85% 20%, rgba(245,158,11,0.12), transparent 70%)',
     summary:
-      'Validates comprehensive fluency across core AWS services, secure multi-tenant architectures, shared responsibility security models, and cloud economics.',
-    competencies: [
-      'Cloud Architecture',
-      'AWS Core Infrastructure',
-      'Security & Compliance',
-      'Cloud Economics',
-      'Billing & Support Models',
-    ],
+      'Core AWS infrastructure, multi-tenant security models, and cloud economics.',
+    competencies: 'Cloud Architecture / AWS Core / Security & Compliance / Cloud Economics',
   },
   {
     id: 'ai-practitioner',
     code: 'AWS AIF-C01',
-    category: 'Foundation Models & Enterprise AI',
     title: 'AWS Certified AI Practitioner',
-    issuer: 'Amazon Web Services (AWS)',
+    issuer: 'Amazon Web Services',
     issueDate: 'Aug 2026',
     expiryDate: 'Aug 2029',
     issued: new Date(2026, 7, 1),
@@ -54,331 +54,64 @@ const certificationsData = [
     credlyUrl:
       'https://www.credly.com/badges/653ef4ab-08b4-4989-bc11-86636a61288a/linked_in_profile',
     image: aiPracImg,
-    tint: 'radial-gradient(60% 60% at 85% 20%, rgba(59,130,246,0.12), transparent 70%)',
     summary:
-      'Demonstrates mastery in generative AI solutions, foundation model evaluation, prompt design, responsible AI guardrails, and enterprise Amazon Bedrock & SageMaker deployments.',
-    competencies: [
-      'Generative AI & LLMs',
-      'Foundation Models',
-      'Prompt Engineering',
-      'Responsible AI & Guardrails',
-      'AWS Bedrock & SageMaker',
-    ],
+      'Generative AI, foundation model evaluation, guardrails, and Amazon Bedrock.',
+    competencies: 'Generative AI & LLMs / Foundation Models / Prompt Engineering / Bedrock',
   },
 ];
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
-
 const REDUCED = '(prefers-reduced-motion: reduce)';
-const isStill = () => window.matchMedia(REDUCED).matches;
-const hasFinePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const isStill = () => typeof window !== 'undefined' && window.matchMedia(REDUCED).matches;
 
-/** 'stack' = pinned desktop card stack, 'flow' = normal scroll, 'still' = reduced motion */
-const readMode = () => {
-  if (typeof window === 'undefined') return 'flow';
-  if (isStill()) return 'still';
-  return window.matchMedia('(min-width: 1024px)').matches ? 'stack' : 'flow';
-};
+function computeValidity(issued, expires) {
+  const now = new Date();
+  const totalMs = Math.max(expires.getTime() - issued.getTime(), 1);
+  const elapsedMs = Math.max(0, Math.min(totalMs, now.getTime() - issued.getTime()));
+  const elapsedRatio = Math.max(0.08, elapsedMs / totalMs);
 
-function useMotionMode() {
-  const [mode, setMode] = useState(readMode);
-  useEffect(() => {
-    const queries = [REDUCED, '(min-width: 1024px)'].map((q) => window.matchMedia(q));
-    const onChange = () => setMode(readMode());
-    queries.forEach((q) => q.addEventListener('change', onChange));
-    return () => queries.forEach((q) => q.removeEventListener('change', onChange));
-  }, []);
-  return mode;
+  const remMs = Math.max(0, expires.getTime() - now.getTime());
+  const totalMonths = Math.round(remMs / (1000 * 60 * 60 * 24 * 30.44));
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  let remainingLabel = 'Expired';
+  if (remMs > 0) {
+    if (years > 0 && months > 0) remainingLabel = `${years}y ${months}m remaining`;
+    else if (years > 0) remainingLabel = `${years}y remaining`;
+    else remainingLabel = `${Math.max(1, months)}m remaining`;
+  }
+
+  return { elapsedRatio, remainingLabel };
 }
 
-/** Pulls its child toward the cursor */
-const Magnetic = ({ children, strength = 0.25 }) => {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (isStill() || !hasFinePointer()) return;
-    const el = ref.current;
-    if (!el) return;
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power2.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power2.out' });
-    const move = (e) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * strength);
-      yTo((e.clientY - (r.top + r.height / 2)) * strength);
-    };
-    const leave = () => {
-      xTo(0);
-      yTo(0);
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', leave);
-    return () => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerleave', leave);
-    };
-  }, [strength]);
-
-  return (
-    <span ref={ref} className="inline-block">
-      {children}
-    </span>
-  );
-};
-
 /* ------------------------------------------------------------------ */
-/* Card Component                                                      */
+/* Main Section                                                        */
 /* ------------------------------------------------------------------ */
-
-const CertificationCard = ({ cert, index, mode, onInspect, registerSource }) => {
-  const tiltRef = useRef(null);
-  const imgBtnRef = useRef(null);
-  const tilt = useRef(null);
-  const [copied, setCopied] = useState(false);
-  const stack = mode === 'stack';
-
-  useEffect(() => {
-    tilt.current = null;
-    if (mode === 'still' || !hasFinePointer()) return;
-    if (!tiltRef.current) return;
-
-    gsap.set(tiltRef.current, { transformPerspective: 900 });
-    tilt.current = {
-      rx: gsap.quickTo(tiltRef.current, 'rotateX', { duration: 0.5, ease: 'power3' }),
-      ry: gsap.quickTo(tiltRef.current, 'rotateY', { duration: 0.5, ease: 'power3' }),
-    };
-  }, [mode]);
-
-  const handleCopyId = async (e) => {
-    e.stopPropagation();
-    try {
-      await navigator.clipboard.writeText(cert.credentialId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch (err) {
-      console.error('Failed to copy ID:', err);
-    }
-  };
-
-  const handlePointerMove = (e) => {
-    if (!tilt.current || !imgBtnRef.current) return;
-    const el = imgBtnRef.current;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    tilt.current.rx((0.5 - py) * 12);
-    tilt.current.ry((px - 0.5) * 12);
-    el.style.setProperty('--mx', `${px * 100}%`);
-    el.style.setProperty('--my', `${py * 100}%`);
-  };
-
-  const handlePointerLeave = () => {
-    if (!tilt.current) return;
-    tilt.current.rx(0);
-    tilt.current.ry(0);
-  };
-
-  const handleInspect = () => {
-    if (tiltRef.current) {
-      gsap.set(tiltRef.current, { rotateX: 0, rotateY: 0 });
-    }
-    onInspect(cert, imgBtnRef.current);
-  };
-
-  return (
-    <article
-      className={[
-        'cert-card group/card',
-        stack
-          ? 'absolute inset-0 flex flex-col bg-white border border-[#1A1A1A]/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.08)] overflow-hidden'
-          : 'relative flex flex-col bg-white border border-[#1A1A1A]/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.08)] overflow-hidden',
-      ].join(' ')}
-    >
-      {/* Top Architectural Header Bar */}
-      <div className="px-6 md:px-8 py-3.5 border-b border-[#1A1A1A]/10 bg-[#FAFAF9] flex items-center justify-between text-xs font-mono">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-[#1A1A1A]">0{index + 1} // {cert.code}</span>
-          <span className="text-[#A1A1AA]">•</span>
-          <span className="text-[#71717A] uppercase tracking-wider hidden sm:inline">{cert.category}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-[11px] font-mono uppercase tracking-wider font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Verified Credential
-          </span>
-        </div>
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="p-6 md:p-8 xl:p-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
-        {/* Left Column: Typography & Technical Ledger */}
-        <div className="lg:col-span-7 flex flex-col justify-between h-full">
-          <div>
-            <h3 className="font-arsenica text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.04] text-[#1A1A1A] mb-3.5">
-              {cert.title}
-            </h3>
-
-            <p className="text-sm md:text-[15px] text-[#52525B] leading-relaxed mb-6 font-normal max-w-xl">
-              {cert.summary}
-            </p>
-
-            {/* Competency Matrix (Handcrafted Grid, Zero Pills) */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-[#71717A]">
-                  Core Competencies Assessed
-                </span>
-                <span className="text-[10px] font-mono text-[#A1A1AA]">
-                  {cert.competencies.length} Modules
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {cert.competencies.map((comp, idx) => (
-                  <div
-                    key={comp}
-                    className="flex items-center gap-2.5 px-3 py-2 bg-[#F4F4F5]/70 border border-[#1A1A1A]/8 hover:border-[#1A1A1A]/20 transition-colors"
-                  >
-                    <span className="font-mono text-[10px] text-[#71717A]">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-xs text-[#27272A] font-medium tracking-tight">
-                      {comp}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Credential Key & Verification Action */}
-          <div className="pt-5 border-t border-[#1A1A1A]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-auto">
-            <div>
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#71717A] mb-1">
-                Validation Key
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyId}
-                className="group/copy inline-flex items-center gap-2 text-xs md:text-sm font-mono text-[#1A1A1A] hover:text-black transition-colors"
-                title="Click to copy validation key"
-              >
-                <span className="border-b border-dashed border-[#1A1A1A]/30 group-hover/copy:border-black font-semibold">
-                  {cert.credentialId}
-                </span>
-                {copied ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
-                    <Check className="w-3.5 h-3.5" />
-                    Copied
-                  </span>
-                ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#71717A] group-hover/copy:text-black transition-colors" />
-                )}
-              </button>
-            </div>
-
-            <Magnetic strength={0.25}>
-              <a
-                href={cert.credlyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ferro-btn inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-[#1A1A1A] hover:bg-black text-white text-xs font-mono uppercase tracking-wider transition-colors duration-300 shadow-sm"
-              >
-                <span>Verify on Credly</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-            </Magnetic>
-          </div>
-        </div>
-
-        {/* Right Column: Physical Credential Artifact */}
-        <div className="lg:col-span-5 relative cert-shake">
-          <div ref={tiltRef} className="relative" style={{ transformStyle: 'preserve-3d' }}>
-            {/* Museum Artifact Framing Casing */}
-            <div className="relative p-2.5 bg-[#0D0E12] border border-[#1A1A1A]/30 shadow-2xl group/artifact overflow-hidden">
-              {/* Technical Corner Drafting Brackets */}
-              <span className="absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t border-l border-white/50 pointer-events-none z-20" />
-              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t border-r border-white/50 pointer-events-none z-20" />
-              <span className="absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b border-l border-white/50 pointer-events-none z-20" />
-              <span className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b border-r border-white/50 pointer-events-none z-20" />
-
-              <button
-                type="button"
-                ref={(el) => {
-                  imgBtnRef.current = el;
-                  registerSource(cert.id, el);
-                }}
-                onPointerMove={handlePointerMove}
-                onPointerLeave={handlePointerLeave}
-                onClick={handleInspect}
-                aria-label={`Inspect ${cert.title} credential artifact`}
-                className="group/img ferro-btn relative block w-full aspect-[4/3] overflow-hidden bg-black cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                <img
-                  src={cert.image}
-                  alt={cert.title}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
-                  loading="eager"
-                />
-
-                {/* Refined Specular Glare */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 mix-blend-overlay"
-                  style={{
-                    background:
-                      'radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 65%)',
-                  }}
-                />
-
-                {/* Inspect Overlay Trigger */}
-                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/85 backdrop-blur-md border border-white/20 text-white text-[11px] font-mono uppercase tracking-wider opacity-0 group-hover/img:opacity-100 transition-all duration-300 translate-y-1 group-hover/img:translate-y-0">
-                  <Maximize2 className="w-3 h-3" />
-                  Inspect Artifact
-                </span>
-              </button>
-
-              {/* Technical Sub-bar */}
-              <div className="mt-2.5 pt-2 border-t border-white/10 px-1 flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                <span>ISSUED: {cert.issueDate}</span>
-                <span>•</span>
-                <span>EXPIRES: {cert.expiryDate}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Status Ledger */}
-      <div className="px-6 md:px-8 py-2.5 border-t border-[#1A1A1A]/10 bg-[#FAFAF9] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
-        <span>REGISTRAR: CREDLY / PEARSON VUE</span>
-        <span>STATUS: ACTIVE & VERIFIED</span>
-      </div>
-    </article>
-  );
-};
-
-/* ------------------------------------------------------------------ */
-/* Main Certifications Section                                         */
-/* ------------------------------------------------------------------ */
-
 export default function Certifications() {
-  const mode = useMotionMode();
-  const stack = mode === 'stack';
-
   const sectionRef = useRef(null);
-  const pinRef = useRef(null);
-  const stageRef = useRef(null);
   const headRef = useRef(null);
-  const progressRef = useRef(null);
-  const activeRef = useRef(0);
-  const [active, setActive] = useState(0);
+  const previewRef = useRef(null);
+  const idRefs = useRef({});
+  const decodedOnceRef = useRef(new Set());
 
-  // Lightbox
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  // Inertial quickTo setters for floating credential preview
+  const previewXTo = useRef(null);
+  const previewYTo = useRef(null);
+  const previewRotTo = useRef(null);
+  const lastClientX = useRef(0);
+
+  // Flip Lightbox state & refs
   const [open, setOpen] = useState(null);
   const sources = useRef({});
   const openerRef = useRef(null);
-  const ghostRef = useRef(null);
   const backdropRef = useRef(null);
+  const ghostRef = useRef(null);
   const closeBtnRef = useRef(null);
   const closing = useRef(false);
 
@@ -386,146 +119,165 @@ export default function Certifications() {
     sources.current[id] = el;
   };
 
-  /* ---------------- Scroll Choreography ---------------- */
   useGSAP(
     () => {
-      if (mode === 'still') return;
+      if (isStill()) return;
 
-      const cards = gsap.utils.toArray('.cert-card');
+      const split = new SplitText(headRef.current, {
+        type: 'lines',
+        linesClass: 'overflow-hidden',
+      });
 
-      // Headline Entrance (Matching Projects.jsx masked reveal)
-      if (headRef.current) {
-        gsap.fromTo(
-          headRef.current,
-          { yPercent: 110 },
-          {
-            yPercent: 0,
-            duration: 1.1,
-            ease: 'expo.out',
-            scrollTrigger: {
-              trigger: headRef.current,
-              start: 'top 85%',
-              once: true,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-
-        // Skew velocity effect on scroll
-        const skewTo = gsap.quickTo(headRef.current, 'skewX', { duration: 0.5, ease: 'power3' });
-        const resetSkew = () => skewTo(0);
-        ScrollTrigger.create({
+      gsap.from(split.lines, {
+        yPercent: 110,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          onUpdate: (self) => skewTo(gsap.utils.clamp(-10, 10, self.getVelocity() / -250)),
+          start: 'top 80%',
+          once: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      gsap.from('.cert-row', {
+        y: 22,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: '.cert-list',
+          start: 'top 85%',
+          once: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (previewRef.current) {
+        gsap.set(previewRef.current, {
+          xPercent: -50,
+          yPercent: -50,
+          scale: 0.85,
+          opacity: 0,
+          force3D: true,
         });
-        ScrollTrigger.addEventListener('scrollEnd', resetSkew);
+        previewXTo.current = gsap.quickTo(previewRef.current, 'x', {
+          duration: PREVIEW_LAG,
+          ease: 'power3.out',
+        });
+        previewYTo.current = gsap.quickTo(previewRef.current, 'y', {
+          duration: PREVIEW_LAG,
+          ease: 'power3.out',
+        });
+        previewRotTo.current = gsap.quickTo(previewRef.current, 'rotation', {
+          duration: 0.45,
+          ease: 'power3.out',
+        });
       }
 
-      if (stack) {
-        // Pinned card stack: each cert slides over the previous one with high editorial fidelity
-        const tints = gsap.utils.toArray('.cert-tint');
-        const steps = cards.length - 1;
-
-        gsap.set(cards, { zIndex: (i) => i + 1 });
-        gsap.set(cards.slice(1), { yPercent: 112, rotate: 2 });
-        gsap.set(tints.slice(1), { opacity: 0 });
-
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: pinRef.current,
-            start: 'top top',
-            end: `+=${steps * 120}%`,
-            pin: true,
-            scrub: 0.8,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const i = Math.min(steps, Math.round(self.progress * steps));
-              if (i !== activeRef.current) {
-                activeRef.current = i;
-                setActive(i);
-              }
-            },
-          },
-        });
-
-        for (let i = 1; i <= steps; i++) {
-          tl.to(
-            cards[i - 1],
-            { scale: 0.92, yPercent: -6, opacity: 0.35, duration: 1 },
-            i - 1
-          )
-            .to(cards[i], { yPercent: 0, rotate: 0, duration: 1, ease: 'power2.out' }, i - 1)
-            .to(tints[i - 1], { opacity: 0, duration: 1 }, i - 1)
-            .to(tints[i], { opacity: 1, duration: 1 }, i - 1);
-        }
-
-        if (progressRef.current) {
-          tl.to(progressRef.current, { scaleY: 1, duration: steps }, 0);
-        }
-      }
-
-      return () => {
-        ScrollTrigger.getAll().forEach((st) => {
-          if (st.trigger === sectionRef.current) st.kill();
-        });
-      };
+      return () => split.revert();
     },
-    { scope: sectionRef, dependencies: [mode], revertOnUpdate: true }
+    { scope: sectionRef }
   );
 
-  /* ---------------- Flip Lightbox ---------------- */
+  // Show/hide floating preview smoothly on hover
+  useEffect(() => {
+    if (isStill() || !previewRef.current) return;
+    if (hoveredIdx !== null) {
+      gsap.to(previewRef.current, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.35,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+
+      const cert = certificationsData[hoveredIdx];
+      const idEl = cert && idRefs.current[cert.id];
+      if (cert && idEl && !decodedOnceRef.current.has(cert.id)) {
+        decodedOnceRef.current.add(cert.id);
+        scrambleTextOnce(idEl, cert.credentialId, { duration: SCRAMBLE_DURATION });
+      }
+    } else {
+      gsap.to(previewRef.current, {
+        opacity: 0,
+        scale: 0.85,
+        duration: 0.25,
+        ease: 'power2.in',
+        overwrite: 'auto',
+      });
+    }
+  }, [hoveredIdx]);
+
+  const handleListMouseMove = (e) => {
+    if (isStill() || !previewXTo.current) return;
+    const dx = e.clientX - lastClientX.current;
+    lastClientX.current = e.clientX;
+    const rot = gsap.utils.clamp(-PREVIEW_ROTATE_MAX, PREVIEW_ROTATE_MAX, dx * 0.35);
+
+    previewXTo.current(e.clientX);
+    previewYTo.current(e.clientY);
+    previewRotTo.current(rot);
+  };
+
+  const handleCopyId = async (e, cert) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(cert.credentialId);
+      setCopiedId(cert.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // Clipboard blocked
+    }
+  };
+
+  /* ---------------- Lightbox (Clean & Reliable) ---------------- */
   const openLightbox = (cert, opener) => {
     openerRef.current = opener;
+    setHoveredIdx(null);
     setOpen(cert);
   };
 
   useLayoutEffect(() => {
     if (!open) return;
-    const src = sources.current[open.id];
     const ghost = ghostRef.current;
-    if (!src || !ghost) return;
+    if (!ghost) return;
 
     document.body.style.overflow = 'hidden';
     window.lenis?.stop?.();
     closeBtnRef.current?.focus({ preventScroll: true });
 
     if (isStill()) {
-      gsap.set([backdropRef.current, ...gsap.utils.toArray('.lb-chrome')], { opacity: 1 });
+      gsap.set([backdropRef.current, ghost, ...gsap.utils.toArray('.lb-chrome')], { opacity: 1, scale: 1, y: 0 });
       return;
     }
 
-    const img = ghost.querySelector('img');
-    if (img) img.style.objectFit = 'cover';
-    Flip.fit(ghost, src, { scale: true });
-    gsap.set(src, { visibility: 'hidden' });
-
     gsap
       .timeline()
-      .to(backdropRef.current, { opacity: 1, duration: 0.5 }, 0)
-      .to(ghost, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.95, ease: 'expo.inOut' }, 0)
-      .call(() => {
-        if (img) img.style.objectFit = 'contain';
-      }, null, 0.4)
+      .to(backdropRef.current, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0)
+      .fromTo(
+        ghost,
+        { opacity: 0, scale: 0.9, y: 24 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: 'expo.out' },
+        0.05
+      )
       .fromTo(
         '.lb-chrome',
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' },
-        0.55
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power3.out' },
+        0.18
       );
   }, [open]);
 
   const closeLightbox = () => {
     if (!open || closing.current) return;
     closing.current = true;
-    const src = sources.current[open.id];
     const ghost = ghostRef.current;
 
     const finish = () => {
-      if (src) gsap.set(src, { visibility: 'visible' });
       document.body.style.overflow = '';
       window.lenis?.start?.();
       closing.current = false;
@@ -533,17 +285,13 @@ export default function Certifications() {
       openerRef.current?.focus({ preventScroll: true });
     };
 
-    if (isStill() || !src || !ghost) return finish();
+    if (isStill() || !ghost) return finish();
 
-    const img = ghost.querySelector('img');
     gsap
       .timeline({ onComplete: finish })
-      .to('.lb-chrome', { opacity: 0, duration: 0.25 }, 0)
-      .call(() => {
-        if (img) img.style.objectFit = 'cover';
-      }, null, 0.3)
-      .add(Flip.fit(ghost, src, { scale: true, duration: 0.8, ease: 'expo.inOut' }), 0)
-      .to(backdropRef.current, { opacity: 0, duration: 0.5 }, 0.3);
+      .to('.lb-chrome', { opacity: 0, duration: 0.2 }, 0)
+      .to(ghost, { opacity: 0, scale: 0.92, y: 16, duration: 0.3, ease: 'power2.in' }, 0)
+      .to(backdropRef.current, { opacity: 0, duration: 0.3 }, 0.1);
   };
 
   useEffect(() => {
@@ -563,96 +311,188 @@ export default function Certifications() {
     []
   );
 
-  const total = certificationsData.length;
   const frameW = 'w-[min(92vw,calc(66vh*4/3))]';
 
   return (
     <section
       id="certifications"
       ref={sectionRef}
-      className="relative isolate w-full bg-white text-black px-6 md:px-12 lg:px-24 py-24 sm:py-32 lg:py-0 font-sans"
+      className="relative isolate w-full bg-white text-[#0A0A0B] px-6 md:px-12 lg:px-20 py-24 md:py-32 font-sans overflow-hidden"
     >
-      {/* Ambient tint that follows the active certificate */}
-      {stack &&
-        certificationsData.map((c) => (
-          <div
-            key={c.id}
-            aria-hidden="true"
-            className="cert-tint pointer-events-none absolute inset-0 -z-10"
-            style={{ background: c.tint }}
-          />
-        ))}
-
+      {/* Film Grain Overlay (scoped to this section) */}
       <div
-        ref={pinRef}
-        className={[
-          'max-w-[1600px] mx-auto flex flex-col lg:flex-row gap-16 lg:gap-16',
-          stack ? 'h-screen pt-28 pb-14' : '',
-        ].join(' ')}
-      >
-        {/* Left: Editorial Anchor (Matching Selected Works in Projects.jsx) */}
-        <div className="lg:w-5/12 flex flex-col justify-between">
-          <div>
-            <div className="overflow-hidden">
-              <h2
-                ref={headRef}
-                className="title-mask-inner text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter leading-[0.9] font-arsenica hover-h1 text-[#1A1A1A] will-change-transform"
-              >
-                Verified
-                <br />
-                Proofs
-              </h2>
-            </div>
-            <div className="w-20 h-[2px] bg-[#1A1A1A] mt-6 mb-8 origin-left" />
-            <p className="text-base md:text-lg text-[#52525B] leading-relaxed max-w-sm font-normal">
-              Rigorous industry accreditations issued by Amazon Web Services, validating competence
-              across cloud infrastructure architectures, security protocols, and generative AI
-              engineering.
-            </p>
-          </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.025] z-0"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='certGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23certGrain)'/%3E%3C/svg%3E")`,
+        }}
+      />
 
-          <div className="hidden lg:flex items-end gap-5 mt-auto">
-            {stack && (
-              <>
-                <div className="relative h-24 w-px bg-[#1A1A1A]/15" aria-hidden="true">
-                  <div
-                    ref={progressRef}
-                    className="absolute inset-0 bg-[#1A1A1A] origin-top scale-y-0"
+      <div className="relative z-10 max-w-[1600px] mx-auto">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
+          <h2
+            ref={headRef}
+            data-cursor="text"
+            className="font-arsenica text-[clamp(3rem,7.5vw,7rem)] leading-[0.88] tracking-tighter text-[#0A0A0B]"
+          >
+            Verified Proofs
+          </h2>
+          <p className="text-xs font-mono uppercase tracking-[0.22em] text-black/45">
+            Credly Registry · Hover to preview · Click to inspect
+          </p>
+        </div>
+
+        {/* Clean Editorial Index Rows */}
+        <div
+          className="cert-list border-b border-black/15"
+          onMouseMove={handleListMouseMove}
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
+          {certificationsData.map((cert, idx) => {
+            const isHovered = hoveredIdx === idx;
+            const isDimmed = hoveredIdx !== null && !isHovered;
+            const indexLabel = String(idx + 1).padStart(2, '0');
+            const { elapsedRatio, remainingLabel } = computeValidity(cert.issued, cert.expires);
+
+            return (
+              <div
+                key={cert.id}
+                onMouseEnter={(e) => {
+                  lastClientX.current = e.clientX;
+                  previewXTo.current?.(e.clientX);
+                  previewYTo.current?.(e.clientY);
+                  setHoveredIdx(idx);
+                }}
+                onClick={() => openLightbox(cert, sources.current[cert.id])}
+                data-cursor="view"
+                className={`cert-row group relative border-t border-black/15 py-8 md:py-12 cursor-pointer transition-opacity duration-300 ${
+                  isDimmed ? 'opacity-25' : 'opacity-100'
+                }`}
+              >
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  {/* Left: Index + Code + Title */}
+                  <div className="flex items-baseline gap-5 md:gap-8 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3">
+                    <span
+                      className="text-3xl md:text-5xl italic font-light text-black/25 tabular-nums leading-none"
+                      style={{ fontFamily: "'Bodoni Moda', serif" }}
+                    >
+                      {indexLabel}
+                    </span>
+                    <div>
+                      <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-black/45 mb-2">
+                        <span>{cert.code}</span>
+                        <span>/</span>
+                        <span>{cert.issuer}</span>
+                      </div>
+                      <h3
+                        data-cursor="text"
+                        className="font-arsenica text-[clamp(1.8rem,3.8vw,3.6rem)] leading-[0.96] tracking-tight text-[#0A0A0B]"
+                      >
+                        {cert.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Right: Validity, Credential ID, Verify Link */}
+                  <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4 lg:text-right shrink-0">
+                    <div className="w-48 space-y-1.5">
+                      <div className="flex justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-black/50">
+                        <span>{cert.expiryDate}</span>
+                        <span>{remainingLabel}</span>
+                      </div>
+                      <div className="w-full h-[1px] bg-black/10 overflow-hidden">
+                        <div
+                          className="h-full bg-[#0A0A0B]"
+                          style={{ width: `${Math.round(elapsedRatio * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-5">
+                      <button
+                        type="button"
+                        data-cursor="copy"
+                        onClick={(e) => handleCopyId(e, cert)}
+                        className="text-[11px] font-mono text-black/55 hover:text-black transition-colors cursor-pointer"
+                      >
+                        {copiedId === cert.id ? (
+                          'Copied ✓'
+                        ) : (
+                          <>
+                            <span
+                              ref={(el) => {
+                                idRefs.current[cert.id] = el;
+                              }}
+                              aria-hidden="true"
+                            >
+                              {cert.credentialId.slice(0, 12)}…
+                            </span>
+                            <span className="sr-only">{cert.credentialId}</span>
+                          </>
+                        )}
+                      </button>
+
+                      <a
+                        href={cert.credlyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="ferro-btn relative text-xs font-mono uppercase tracking-[0.18em] text-[#0A0A0B] after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:w-full after:h-[1px] after:bg-[#0A0A0B] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300"
+                      >
+                        Verify ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mobile/Touch Inline Thumbnail (also serves as Flip source on mobile) */}
+                <div
+                  ref={(el) => {
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      registerSource(cert.id, el);
+                    }
+                  }}
+                  className="mt-5 lg:hidden aspect-[4/3] w-full max-w-sm overflow-hidden bg-neutral-100"
+                >
+                  <img
+                    src={cert.image}
+                    alt={cert.title}
+                    className="w-full h-full object-cover"
                   />
                 </div>
-                <p className="font-mono text-sm tabular-nums text-[#52525B]" aria-live="polite">
-                  Certificate {active + 1} of {total}
-                </p>
-              </>
-            )}
-            {!stack && (
-              <p className="text-xs text-[#71717A] font-mono">
-                Registrar: Credly by Pearson · Official Records
-              </p>
-            )}
-          </div>
+              </div>
+            );
+          })}
         </div>
+      </div>
 
-        {/* Right: The Handcrafted Architectural Stack */}
-        <div
-          ref={stageRef}
-          className={[
-            'lg:w-7/12',
-            stack ? 'relative h-full flex items-center' : 'flex flex-col gap-12 lg:gap-16',
-          ].join(' ')}
-        >
-          {certificationsData.map((cert, index) => (
-            <CertificationCard
-              key={cert.id}
-              cert={cert}
-              index={index}
-              total={total}
-              mode={mode}
-              onInspect={openLightbox}
-              registerSource={registerSource}
+      {/* Desktop Inertial Floating Credential Preview */}
+      <div
+        ref={previewRef}
+        aria-hidden="true"
+        data-cursor-hide="true"
+        className="hidden lg:block fixed top-0 left-0 z-40 w-[340px] xl:w-[400px] aspect-[4/3] pointer-events-none overflow-hidden shadow-2xl bg-neutral-900 will-change-transform"
+      >
+        {certificationsData.map((cert, idx) => (
+          <div
+            key={cert.id}
+            ref={(el) => {
+              if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                registerSource(cert.id, el);
+              }
+            }}
+            className={`absolute inset-0 w-full h-full transition-opacity duration-300 ease-out ${
+              hoveredIdx === idx ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <img
+              src={cert.image}
+              alt=""
+              className="w-full h-full object-cover"
             />
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
 
       {/* Lightbox: Certificate Morphs via GSAP Flip */}

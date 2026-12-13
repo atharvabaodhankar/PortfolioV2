@@ -4,110 +4,116 @@ import gsap from 'gsap';
 
 const TransitionContext = createContext(null);
 
+const getDestinationLabel = (to) => {
+  if (!to || to === '/') return 'Home';
+  const clean = to.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  if (clean === '/projects') return 'Projects';
+  const last = clean.split('/').filter(Boolean).pop() || 'Home';
+  return last
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+};
+
 export const TransitionProvider = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  
+  const [destinationTitle, setDestinationTitle] = useState('');
+
   const tl = useRef(null);
   const overlayRef = useRef(null);
+  const titleRef = useRef(null);
 
-  const startTransition = useCallback((to) => {
-    if (location.pathname === to) return;
-    if (isTransitioning) return;
+  const startTransition = useCallback(
+    (to) => {
+      if (location.pathname === to) return;
+      if (isTransitioning) return;
 
-    setIsTransitioning(true);
-
-    tl.current = gsap.timeline({
-      onComplete: () => {
-        setIsTransitioning(false);
-        if (overlayRef.current) {
-            gsap.set(overlayRef.current, { xPercent: -100 });
-        }
+      const overlay = overlayRef.current;
+      const titleEl = titleRef.current;
+      if (!overlay) {
+        navigate(to);
+        return;
       }
-    });
 
-    const overlay = overlayRef.current;
-    
-    // Defensive Reset
-    if (tl.current) tl.current.kill();
-    gsap.set(overlay, { opacity: 0, pointerEvents: 'none' });
+      if (tl.current) tl.current.kill();
+      setIsTransitioning(true);
+      setDestinationTitle(getDestinationLabel(to));
 
-    tl.current = gsap.timeline({
-      onComplete: () => {
-        setIsTransitioning(false);
-        if (overlayRef.current) {
-            gsap.set(overlayRef.current, { opacity: 0, pointerEvents: 'none' });
-        }
+      gsap.set(overlay, {
+        clipPath: 'inset(100% 0% 0% 0%)',
+        pointerEvents: 'auto',
+      });
+      if (titleEl) {
+        gsap.set(titleEl, { yPercent: 115, opacity: 0 });
       }
-    });
 
-    // Target content
-    const currentContent = document.getElementById('app-content');
+      tl.current = gsap.timeline({
+        onComplete: () => {
+          setIsTransitioning(false);
+          if (overlayRef.current) {
+            gsap.set(overlayRef.current, {
+              clipPath: 'inset(100% 0% 0% 0%)',
+              pointerEvents: 'none',
+            });
+          }
+        },
+      });
 
-    // Smooth Blur & Fade Timeline
-    tl.current
-        .add('start')
-        
-        // 1. Exit: Fade Out & Blur Content + Darken Overlay
-        .to(currentContent, {
-            opacity: 0,
-            scale: 0.95,
-            filter: 'blur(10px)',
-            duration: 1.0,
-            ease: 'power2.inOut'
-        }, 'start')
-        .to(overlay, { 
-            opacity: 1, 
-            pointerEvents: 'auto',
-            duration: 1.0, 
-            ease: 'power2.inOut' 
-        }, 'start')
-        
-        // 2. Navigate
-        .call(() => {
-            navigate(to);
-            if (window.lenis) {
-                window.lenis.scrollTo(0, { immediate: true });
-            } else {
-                window.scrollTo(0, 0);
-            }
+      tl.current
+        // 1. Curtain wipes up from bottom + destination title rises in Arsenica
+        .to(overlay, {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.6,
+          ease: 'power4.inOut',
         })
-        
-        // 3. Stabilization
-        .to({}, { duration: 0.1 })
-        
-        // 4. Reveal Setup
+        .to(
+          titleEl,
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.45,
+            ease: 'power3.out',
+          },
+          '-=0.25'
+        )
+        // 2. Navigate while covered
         .call(() => {
-             const newContent = document.getElementById('app-content');
-             gsap.set(newContent, { 
-                 opacity: 0, 
-                 scale: 1.05, 
-                 filter: 'blur(15px)' 
-             }); 
+          navigate(to);
+          if (window.lenis) {
+            window.lenis.scrollTo(0, { immediate: true });
+          } else {
+            window.scrollTo(0, 0);
+          }
         })
-        .add('enter')
-
-        // 5. Enter: Unblur & Fade In
-        .to(document.getElementById('app-content'), { 
-            opacity: 1, 
-            scale: 1, 
-            filter: 'blur(0px)', 
-            duration: 1.2, 
-            ease: 'power2.out',
-            clearProps: 'all'
-        }, 'enter')
-        .to(overlay, { 
-            opacity: 0, 
+        // 3. Brief editorial hold
+        .to({}, { duration: 0.2 })
+        // 4. Title exits upward + curtain wipes off the top
+        .to(titleEl, {
+          yPercent: -115,
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power3.in',
+        })
+        .to(
+          overlay,
+          {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.65,
+            ease: 'power4.inOut',
             pointerEvents: 'none',
-            duration: 1.2, 
-            ease: 'power2.inOut' 
-        }, 'enter');
-
-  }, [navigate, location, isTransitioning]);
+          },
+          '-=0.15'
+        );
+    },
+    [navigate, location, isTransitioning]
+  );
 
   return (
-    <TransitionContext.Provider value={{ startTransition, overlayRef, isTransitioning }}>
+    <TransitionContext.Provider
+      value={{ startTransition, overlayRef, titleRef, destinationTitle, isTransitioning }}
+    >
       {children}
     </TransitionContext.Provider>
   );

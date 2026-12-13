@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -7,6 +7,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const Skills = () => {
   const containerRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   
   const skillGroups = [
     {
@@ -178,41 +179,29 @@ const Skills = () => {
       }
     });
 
-    // Animate each right-column section with rhythm
+    // Animate each right-column index row on scroll
     const sections = gsap.utils.toArray('.skill-section');
     
-    sections.forEach((section, index) => {
-      const border = section.querySelector('.section-border');
+    sections.forEach((section) => {
       const header = section.querySelector('.section-header');
-      const list = section.querySelector('.skills-list');
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 85%',
+          start: 'top 88%',
           toggleActions: 'play none none reverse',
           invalidateOnRefresh: true
         }
       });
 
-      // 3. Divider Line Animation (Premium ScaleX)
-      tl.fromTo(border, 
-        { scaleX: 0, transformOrigin: 'left center' },
-        { scaleX: 1, duration: 0.8, ease: 'power3.out' }
-      )
-      // 1. Section Reveal (Staggered Content)
-      .from(header, {
-        y: 16,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out'
-      }, '-=0.4')
-      .from(list, {
-        y: 16,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out'
-      }, '-=0.6');
+      if (header) {
+        tl.from(header, {
+          y: 16,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out'
+        });
+      }
     });
 
   }, { scope: containerRef });
@@ -243,53 +232,90 @@ const Skills = () => {
           </div>
           
           <div className="left-inv hidden lg:flex items-center gap-3 opacity-60 mt-auto">
-            <span className="animate-spin-slow text-2xl">✳</span>
-            <span className="text-xs font-mono uppercase tracking-widest">System Status: Online</span>
+         
           </div>
         </div>
 
-        {/* RIGHT COLUMN - SCROLLABLE */}
-        <div className="lg:w-2/3 flex flex-col gap-20 pt-10 lg:pt-0">
-          {skillGroups.map((group) => (
-            <div key={group.title} className="skill-section pt-8 relative">
-               {/* 3. Independent Border for Animation */}
-              <div className="section-border absolute top-0 left-0 w-full h-[1px] bg-gray-200"></div>
-              
-              {/* Header Row */}
-              <div className="section-header flex flex-col md:flex-row md:items-baseline justify-between mb-8 gap-4">
-                <h3 
-                  className="text-2xl md:text-3xl font-medium tracking-tight"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  {group.title}
-                </h3>
-                <p 
-                  className="text-sm md:text-base text-gray-400 max-w-md text-left md:text-right leading-relaxed font-normal"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  {group.description}
-                </p>
-              </div>
+        {/* RIGHT COLUMN - INTERACTIVE INDEX LIST */}
+        <div
+          className="lg:w-2/3 flex flex-col pt-6 lg:pt-0 border-b border-black/15"
+          onMouseLeave={() => setActiveIndex(null)}
+        >
+          {skillGroups.map((group, idx) => {
+            const isActive = activeIndex === idx;
+            const isDimmed = activeIndex !== null && !isActive;
+            const cleanTitle = group.title.replace(/^\d+\s*\/\s*/, '');
 
-              {/* Skills List */}
-              <div className="skills-list flex flex-wrap gap-x-6 gap-y-3 text-xl md:text-2xl lg:text-3xl leading-snug">
-                {group.skills.map((skill, i) => (
-                  <div key={skill} className="flex items-center gap-6">
-                    <span 
-                      className="relative cursor-default font-normal transition-all duration-500 hover:tracking-tight hover:-translate-y-[2px] inline-block group"
-                      style={{ fontFamily: "'Inter', sans-serif" }}
-                    >
-                      {skill}
-                      <span className="absolute bottom-0 left-0 w-full h-[1px] bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left ease-expo-out"></span>
+            return (
+              <div
+                key={group.title}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onClick={() => setActiveIndex(isActive ? null : idx)}
+                className={`skill-section group border-t border-black/15 py-6 md:py-7 cursor-pointer transition-opacity duration-300 ${
+                  isDimmed ? 'opacity-30' : 'opacity-100'
+                }`}
+              >
+                {/* Index Row Header */}
+                <div className="section-header flex items-center justify-between gap-4">
+                  <div className="flex items-baseline gap-4 md:gap-7 transition-transform duration-300 ease-out group-hover:translate-x-2">
+                    <span className="text-xs font-mono tracking-[0.2em] text-black/40 tabular-nums">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                    {i !== group.skills.length - 1 && (
-                      <span className="text-gray-200 font-light">/</span>
-                    )}
+                    <h3
+                      data-cursor="text"
+                      className="font-arsenica text-2xl sm:text-3xl md:text-4xl tracking-tight text-[#0A0A0B]"
+                    >
+                      {cleanTitle}
+                    </h3>
                   </div>
-                ))}
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <span className="hidden sm:inline text-xs font-mono uppercase tracking-[0.18em] text-black/40 tabular-nums">
+                      {String(group.skills.length).padStart(2, '0')} skills
+                    </span>
+                    <span className="text-lg font-mono text-black/60 w-5 text-center transition-transform duration-300">
+                      {isActive ? '—' : '+'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Smooth Accordion Expand */}
+                <div
+                  className="grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{
+                    gridTemplateRows: isActive ? '1fr' : '0fr',
+                    opacity: isActive ? 1 : 0,
+                  }}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pt-5 pl-8 md:pl-12 space-y-4">
+                      <p
+                        className="text-sm md:text-base text-black/55 max-w-xl leading-relaxed"
+                        style={{ fontFamily: "'Inter', sans-serif" }}
+                      >
+                        {group.description}
+                      </p>
+                      <div className="skills-list flex flex-wrap gap-x-5 gap-y-2 text-lg md:text-xl text-[#0A0A0B]">
+                        {group.skills.map((skill, i) => (
+                          <div key={skill} className="flex items-center gap-5">
+                            <span
+                              className="font-normal"
+                              style={{ fontFamily: "'Inter', sans-serif" }}
+                            >
+                              {skill}
+                            </span>
+                            {i !== group.skills.length - 1 && (
+                              <span className="text-black/20 font-light">/</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
       </div>
