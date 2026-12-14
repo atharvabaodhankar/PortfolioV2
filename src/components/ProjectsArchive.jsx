@@ -7,6 +7,14 @@ import { throttle } from 'lodash';
 import Footer from './Footer';
 import Navbar from './Navbar';
 import SEO, { SITE_URL } from './SEO';
+import { getSlug } from '../lib/slug';
+import { ARCHIVE_SEO, archiveJsonLd } from '../seo/site';
+import { CASE_STUDIES, ZKREDENTIAL } from '../data/caseStudies';
+
+const CASE_STUDY_LINKS = [
+  { slug: 'zkredential', title: ZKREDENTIAL.title },
+  ...Object.entries(CASE_STUDIES).map(([slug, s]) => ({ slug, title: s.title })),
+];
 import { useTransition } from '../context/TransitionContext';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -327,9 +335,15 @@ const ProjectsArchive = () => {
   return (
     <>
       <SEO
-        title="Projects Archive — Atharva Baodhankar"
-        description="Explore Web3, blockchain, zero-knowledge proof, and full-stack software projects built by Atharva Baodhankar."
+        title={ARCHIVE_SEO.pageTitle}
+        description={ARCHIVE_SEO.description}
         url={`${SITE_URL}/projects`}
+        jsonLd={archiveJsonLd([
+          ...CASE_STUDY_LINKS,
+          ...projects
+            .map((p) => ({ slug: getSlug(p.title), title: p.title }))
+            .filter((p) => !CASE_STUDY_LINKS.some((c) => c.slug === p.slug)),
+        ])}
       />
       <Navbar />
       <main id="main" ref={containerRef} className="relative min-h-screen bg-[#FAFAF9] text-[#1C1917] overflow-hidden selection:bg-[#1C1917] selection:text-white">
@@ -367,14 +381,15 @@ const ProjectsArchive = () => {
         {/* Hero Content */}
         <div className="relative z-10 max-w-[1800px] w-full mx-auto">
              <div className="hero-word overflow-hidden mb-2">
-                <h1 className="hero-word-text text-[clamp(3.5rem,8vw,9rem)] font-arsenica leading-[0.9] tracking-tight text-[#1C1917]">
+                <h1 className="sr-only">Selected Work — Projects by Atharva Baodhankar</h1>
+                <div aria-hidden="true" className="hero-word-text text-[clamp(3.5rem,8vw,9rem)] font-arsenica leading-[0.9] tracking-tight text-[#1C1917]">
                    Selected
-                </h1>
+                </div>
              </div>
              <div className="hero-word overflow-hidden">
-                 <h1 className="hero-word-text text-[clamp(3.5rem,8vw,9rem)] font-arsenica leading-[0.9] tracking-tight text-[#1C1917]/90 italic font-light">
+                 <div aria-hidden="true" className="hero-word-text text-[clamp(3.5rem,8vw,9rem)] font-arsenica leading-[0.9] tracking-tight text-[#1C1917]/90 italic font-light">
                     Work
-                 </h1>
+                 </div>
              </div>
              
              <div className="hero-subtitle mt-8 md:mt-12 flex flex-col md:flex-row gap-6 md:items-center max-w-2xl">
@@ -439,7 +454,7 @@ const ProjectsArchive = () => {
                       <article 
                         key={project.id}
                         onClick={() => {
-                          const slug = project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+                          const slug = getSlug(project.title);
                           startTransition(`/projects/${slug}`);
                         }}
                         onMouseEnter={handleMouseEnter}

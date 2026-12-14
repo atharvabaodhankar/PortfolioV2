@@ -5,6 +5,7 @@ import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { ArrowUpRight, AlertCircle, RefreshCw } from 'lucide-react';
 import TransitionLink from './TransitionLink';
+import { getSlug } from '../lib/slug';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -12,11 +13,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /* Helper Functions                                                   */
 /* ------------------------------------------------------------------ */
 
-const getSlug = (title) =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)+/g, '');
 
 export default function Projects() {
   const containerRef = useRef(null);

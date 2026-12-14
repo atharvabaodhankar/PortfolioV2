@@ -5,7 +5,8 @@ import { LoaderProvider, useLoader } from './context/LoaderContext';
 import { usePreloader } from './hooks/usePreloader';
 import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
-import SEO, { SITE_URL } from './components/SEO';
+import SEO from './components/SEO';
+import { homeJsonLd } from './seo/site';
 import Hero from './components/Hero';
 import { TransitionProvider } from './context/TransitionContext';
 import TransitionOverlay from './components/TransitionOverlay';
@@ -20,6 +21,7 @@ import Work from './components/Work';
 // Lazy load sub-routes for performance/Core Web Vitals
 const ProjectsArchive = React.lazy(() => import('./components/ProjectsArchive'));
 const ProjectDetail = React.lazy(() => import('./components/projects/ProjectDetail'));
+const NotFound = React.lazy(() => import('./components/NotFound'));
 import Footer from './components/Footer';
 
 // Admin components
@@ -60,11 +62,7 @@ function PortfolioPage() {
 
   return (
     <>
-      <SEO
-        title="Atharva Baodhankar — Web3 & Full Stack Developer"
-        description="Atharva Baodhankar is a Web3 and full-stack developer from India building ZKredential, erc4337-kit, Socio3, ChainVidya, and interactive web applications."
-        url={`${SITE_URL}/`}
-      />
+      <SEO jsonLd={homeJsonLd()} />
       <Preloader progress={progress} />
       {isLoaded && <Cursor />}
       <Navbar />
@@ -118,6 +116,8 @@ function AppContent() {
                   <Route path="skills" element={<SkillsManager />} />
                   <Route path="work" element={<WorkManager />} />
                 </Route>
+
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </React.Suspense>
           </SmoothScroll>

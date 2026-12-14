@@ -6,8 +6,10 @@ import SEO, { SITE_URL } from '../SEO';
 import TransitionLink from '../TransitionLink';
 import { ArrowLeft, ExternalLink, Github, Cpu, ShieldCheck, Info } from 'lucide-react';
 import gsap from 'gsap';
+import { CASE_STUDIES } from '../../data/caseStudies';
+import { getSlug } from '../../lib/slug';
+import { dbProjectSeo, projectJsonLd } from '../../seo/site';
 
-const STATIC_SLUGS = ['erc4337-kit', 'chainvidya', 'zeroleak', 'roadsense', 'plugmail'];
 
 export default function ProjectDetail() {
   const { slug } = useParams();
@@ -16,7 +18,7 @@ export default function ProjectDetail() {
   // Hand-built pages first; everything else is loaded from the database.
   // Keyed so switching projects remounts and resets state.
   if (lowerSlug === 'zkredential') return <ZKredential />;
-  if (STATIC_SLUGS.includes(lowerSlug)) return <ProjectPlaceholder />;
+  if (lowerSlug in CASE_STUDIES) return <ProjectPlaceholder />;
   return <DatabaseProject key={lowerSlug} lowerSlug={lowerSlug} />;
 }
 
@@ -39,7 +41,6 @@ function DatabaseProject({ lowerSlug }) {
         if (dbError) throw dbError;
 
         // Find matches by generating slugs on the fly
-        const getSlug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
         const match = (data || []).find(p => getSlug(p.title) === lowerSlug);
 
         if (match) {
@@ -79,6 +80,7 @@ function DatabaseProject({ lowerSlug }) {
   if (error || !project) {
     return (
       <div className="min-h-screen bg-[#0A0A0B] text-white flex flex-col items-center justify-center font-mono p-6">
+        <SEO title="Project not found | Atharva Baodhankar" url={`${SITE_URL}/projects/${lowerSlug}`} noindex />
         <h2 className="text-2xl mb-4">Project Not Found</h2>
         <p className="text-zinc-500 mb-8">The requested project details page could not be located.</p>
         <TransitionLink to="/projects" className="px-6 py-3 bg-white text-black rounded-full font-sans text-sm">
@@ -88,17 +90,23 @@ function DatabaseProject({ lowerSlug }) {
     );
   }
 
+  const seo = dbProjectSeo(project, lowerSlug);
+
   return (
     <div 
       ref={containerRef} 
       className="min-h-screen bg-[#0A0A0B] text-[#E4E4E7] font-sans selection:bg-[#E4E4E7]/10 selection:text-white"
     >
       <SEO
-        title={`${project.title} | Atharva Baodhankar`}
-        description={project.subtitle || project.description || `Case study for ${project.title}. Built by Atharva Baodhankar.`}
+        title={seo.pageTitle}
+        description={seo.description}
         url={`${SITE_URL}/projects/${lowerSlug}`}
-        image={project.image_url}
+        image={seo.image}
+        imageAlt={`${project.title} screenshot`}
         type="article"
+        publishedTime={seo.dateCreated}
+        modifiedTime={seo.dateModified}
+        jsonLd={projectJsonLd(seo)}
       />
 
       {/* Ambient glowing blobs */}

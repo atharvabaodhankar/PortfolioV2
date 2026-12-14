@@ -1,16 +1,43 @@
-# React + Vite
+# atharvabaodhankar.me
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio of Atharva Baodhankar, built with React 19, Vite, Tailwind CSS v4, GSAP and Lenis.
+Project, skill and work data come from Supabase and are edited in the admin area at `/admin`.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```sh
+npm install
+npm run dev      # dev server on http://localhost:3000
+npm run build    # production build in dist/
+npm run lint
+```
 
-## React Compiler
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be set in `.env`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Custom cursor
 
-## Expanding the ESLint configuration
+`src/components/Cursor.jsx` draws the cursor on desktop (fine pointer, 768px and wider).
+Components opt in with attributes:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Attribute | Effect |
+| --- | --- |
+| `data-cursor="text"` | Large circle sized from the element's font size (also h1-h3) |
+| `data-cursor="view"` / `"copy"` | Circle with a label; override the text with `data-cursor-label` |
+| `data-cursor-hide` | Hides the cursor over the element (also images and media) |
+
+Links and buttons grow the cursor without any attribute.
+
+## SEO
+
+The site is a client-rendered SPA, so `scripts/seo-plugin.js` prerenders what crawlers need at build time:
+
+- One HTML file per public route (`/`, `/projects`, every `/projects/<slug>`) with its own title, description,
+  canonical, Open Graph, Twitter card and JSON-LD, plus a plain-text version of the page for crawlers that
+  don't run JavaScript. Vercel serves them at clean URLs (`cleanUrls` in `vercel.json`).
+- `sitemap.xml`, generated from the same routes.
+
+Page metadata lives in one place, `src/seo/site.js`, and both the prerenderer and the React `<SEO>` component use it.
+Hand-written case studies are in `src/data/caseStudies.js`; database projects are fetched from Supabase during
+the build, so **redeploy after adding or renaming a project** to update its page and the sitemap.
+
+`public/og-image.png` (1200×630) is rendered from `scripts/og-image.html`.
