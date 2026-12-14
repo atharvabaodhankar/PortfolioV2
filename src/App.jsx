@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
 import { LoaderProvider, useLoader } from './context/LoaderContext';
@@ -31,105 +31,31 @@ import SkillsManager from './components/admin/SkillsManager';
 import WorkManager from './components/admin/WorkManager';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
-// Import images
+import Cursor from './components/Cursor';
+import SmoothScroll from './components/SmoothScroll';
+
 import heroImgJpg from './assets/imgs/hero-img.jpg';
 import webPhotoEditor from './assets/imgs/Web_Photo_Editor.jpg';
 
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import FerroLib from './lib/ferro';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Images the preloader waits for before revealing the page
+const CRITICAL_IMAGES = [heroImgJpg, webPhotoEditor];
+
 function PortfolioPage() {
   const { isLoaded, markAsLoaded } = useLoader();
-  const [heroImages, setHeroImages] = useState([]);
-
-  useEffect(() => {
-    // Collect critical hero images
-    const criticalImages = [
-      heroImgJpg,
-      webPhotoEditor,
-    ];
-    setHeroImages(criticalImages);
-
-    // Preload critical fonts
-    const preloadFont = (fontFamily, fontWeight = 'normal') => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'font';
-      link.type = 'font/woff2';
-      link.crossOrigin = 'anonymous';
-      
-      // Try to find the font file in the document
-      const fontFace = Array.from(document.styleSheets)
-        .flatMap(sheet => {
-          try {
-            return Array.from(sheet.cssRules);
-          } catch (e) {
-            return [];
-          }
-        })
-        .find(rule => 
-          rule instanceof CSSFontFaceRule && 
-          rule.style.fontFamily.includes(fontFamily)
-        );
-      
-      if (fontFace) {
-        const src = fontFace.style.src;
-        const urlMatch = src.match(/url\(['"]?([^'"]+)['"]?\)/);
-        if (urlMatch) {
-          link.href = urlMatch[1];
-          document.head.appendChild(link);
-        }
-      }
-    };
-
-    // Preload Arsenica font
-    preloadFont('Arsenica Trial');
-  }, []);
-
-  const { progress, imagesReady, fontsReady } = usePreloader(() => {
-    markAsLoaded();
-  }, heroImages);
-
-  // Lenis is now handled globally in SmoothScroll.jsx
+  const { progress } = usePreloader(markAsLoaded, CRITICAL_IMAGES);
 
   useEffect(() => {
     if (!isLoaded) return;
 
-    let timer;
-    // Initialize Mouse Follower after loading (desktop only)
-    if (window.matchMedia('(min-width: 768px)').matches) {
-      // Small delay to ensure all DOM elements are rendered
-      timer = setTimeout(() => {
-        // Smooth trailing Ferro.mouseFollower - Only target important interactive elements
-        const cursor = FerroLib.mouseFollower(2, "14px", true, [
-          ".nav-btn", ".hero-hover", ".ferro-btn",
-          ".footer a", ".menu", ".footer-h1", ".hover-h1", ".project-h1", "a[href]", "button", ".project-card"
-        ], 2);
-        
-        // Store cursor instance for cleanup
-        window.ferroCursor = cursor;
-      }, 100);
-    }
-
-    // ScrollTrigger refresh on load & window resize
     ScrollTrigger.refresh();
-    const handleResize = () => {
-      ScrollTrigger.refresh();
-    };
-
+    const handleResize = () => ScrollTrigger.refresh();
     window.addEventListener('resize', handleResize);
-
-    return () => {
-      if (timer) clearTimeout(timer);
-      if (window.ferroCursor) {
-        window.ferroCursor.destroy();
-        window.ferroCursor = null;
-      }
-      window.removeEventListener('resize', handleResize);
-    };
+    return () => window.removeEventListener('resize', handleResize);
   }, [isLoaded]);
 
   return (
@@ -140,6 +66,7 @@ function PortfolioPage() {
         url={`${SITE_URL}/`}
       />
       <Preloader progress={progress} />
+      {isLoaded && <Cursor />}
       <Navbar />
       <main id="main">
         <Hero />
@@ -155,8 +82,6 @@ function PortfolioPage() {
     </>
   );
 }
-
-import SmoothScroll from './components/SmoothScroll';
 
 function AppContent() {
   return (

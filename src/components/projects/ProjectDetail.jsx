@@ -7,21 +7,20 @@ import TransitionLink from '../TransitionLink';
 import { ArrowLeft, ExternalLink, Github, Cpu, ShieldCheck, Info } from 'lucide-react';
 import gsap from 'gsap';
 
+const STATIC_SLUGS = ['erc4337-kit', 'chainvidya', 'zeroleak', 'roadsense', 'plugmail'];
+
 export default function ProjectDetail() {
   const { slug } = useParams();
   const lowerSlug = slug?.toLowerCase();
 
-  // Route static pages immediately
-  if (lowerSlug === 'zkredential') {
-    return <ZKredential />;
-  }
-  
-  const staticSlugs = ['erc4337-kit', 'chainvidya', 'zeroleak', 'roadsense', 'plugmail'];
-  if (staticSlugs.includes(lowerSlug)) {
-    return <ProjectPlaceholder />;
-  }
+  // Hand-built pages first; everything else is loaded from the database.
+  // Keyed so switching projects remounts and resets state.
+  if (lowerSlug === 'zkredential') return <ZKredential />;
+  if (STATIC_SLUGS.includes(lowerSlug)) return <ProjectPlaceholder />;
+  return <DatabaseProject key={lowerSlug} lowerSlug={lowerSlug} />;
+}
 
-  // Dynamic DB Projects logic
+function DatabaseProject({ lowerSlug }) {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -29,9 +28,6 @@ export default function ProjectDetail() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setLoading(true);
-    setError(false);
-    setProject(null);
 
     const fetchProject = async () => {
       try {

@@ -498,7 +498,7 @@ export default function Projects() {
             <button
               type="button"
               onClick={fetchProjects}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#1A1A1A] text-white text-sm font-normal ferro-btn hover:bg-black transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#1A1A1A] text-white text-sm font-normal hover:bg-black transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Retry</span>
@@ -624,7 +624,7 @@ export default function Projects() {
         <div className="pt-24 md:pt-36 relative">
           <TransitionLink
             to="/projects"
-            className="archive-cta-link group relative block w-full py-12 md:py-16 border-t border-b border-[#1A1A1A]/15 overflow-hidden ferro-btn outline-none focus-visible:ring-1 focus-visible:ring-[#1A1A1A] focus-visible:ring-offset-4"
+            className="archive-cta-link group relative block w-full py-12 md:py-16 border-t border-b border-[#1A1A1A]/15 overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-[#1A1A1A] focus-visible:ring-offset-4"
           >
             {/* Decorative Background Marquee Loop (Accelerates on hover via GSAP) */}
             <div

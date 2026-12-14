@@ -438,7 +438,7 @@ export default function Certifications() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="ferro-btn relative text-xs font-mono uppercase tracking-[0.18em] text-[#0A0A0B] after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:w-full after:h-[1px] after:bg-[#0A0A0B] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300"
+                        className="relative text-xs font-mono uppercase tracking-[0.18em] text-[#0A0A0B] after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:w-full after:h-[1px] after:bg-[#0A0A0B] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-300"
                       >
                         Verify ↗
                       </a>
@@ -528,7 +528,7 @@ export default function Certifications() {
               ref={closeBtnRef}
               onClick={closeLightbox}
               aria-label="Close certificate"
-              className="ferro-btn shrink-0 w-10 h-10 border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-white"
+              className="shrink-0 w-10 h-10 border border-white/20 bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-white"
             >
               <X className="w-5 h-5" />
             </button>
@@ -551,7 +551,7 @@ export default function Certifications() {
               href={open.credlyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ferro-btn inline-flex items-center gap-1.5 px-4 py-2 bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-gray-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-gray-200 transition-colors"
             >
               Verify on Credly
               <ArrowUpRight className="w-3.5 h-3.5" />

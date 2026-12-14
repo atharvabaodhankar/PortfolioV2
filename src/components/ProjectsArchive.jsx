@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight, ArrowUp, X, ExternalLink, Github } from 'lucide-react';
+import { ArrowUpRight, ArrowUp } from 'lucide-react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -18,13 +18,10 @@ const ProjectsArchive = () => {
   const [activeFilter, setActiveFilter] = useState('All');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [displayCount, setDisplayCount] = useState(0);
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { startTransition } = useTransition();
   
   const containerRef = useRef(null);
   const heroRef = useRef(null);
-  const modalRef = useRef(null);
   
   const filters = ['All', 'Web', 'App', '3D', 'Design'];
 
@@ -201,27 +198,6 @@ const ProjectsArchive = () => {
 
   }, { scope: containerRef, dependencies: [loading, filteredProjects] });
 
-  // Modal Animation Logic
-  useGSAP(() => {
-    if (isModalOpen && modalRef.current) {
-      const modal = modalRef.current;
-      const contentElements = modal.querySelectorAll('.modal-animate');
-      
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-
-      tl.fromTo(modal,
-        { scale: 0.95, opacity: 0, y: 20 },
-        { scale: 1, opacity: 1, y: 0, duration: 0.8 }
-      );
-
-      tl.fromTo(contentElements,
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 },
-        '-=0.4'
-      );
-    }
-  }, { dependencies: [isModalOpen], scope: modalRef });
-
   // --- 6. Interaction Handlers ---
   
   // Throttle mouse move for performance
@@ -341,30 +317,6 @@ const ProjectsArchive = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Modal functions
-  const openModal = (project) => {
-    setSelectedProject(project);
-    setIsModalOpen(true);
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    document.body.style.overflow = 'unset';
-    setSelectedProject(null);
-  };
-
-  // Close modal on escape key
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && isModalOpen) {
-        closeModal();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isModalOpen]);
-
 
   if (loading) return (
     <div className="min-h-screen bg-[#FAFAF9] flex items-center justify-center text-[#1C1917] font-mono">
@@ -482,7 +434,7 @@ const ProjectsArchive = () => {
       <div className="max-w-[1800px] mx-auto px-4 md:px-12 lg:px-24">
           <div className="columns-1 md:columns-2 gap-8 space-y-8">
               
-              {filteredProjects.map((project, index) => {
+              {filteredProjects.map((project) => {
                   return (
                       <article 
                         key={project.id}
@@ -556,151 +508,6 @@ const ProjectsArchive = () => {
       >
           <ArrowUp size={24} className="group-hover:-translate-y-1 transition-transform" />
       </button>
-
-      {/* Enhanced Project Modal */}
-      {isModalOpen && selectedProject && (
-        <div 
-          className="fixed inset-0 bg-black/40 backdrop-blur-[20px] z-[100] flex items-center justify-center p-4 md:p-12 overflow-y-auto overflow-x-hidden"
-          onClick={(e) => e.target === e.currentTarget && closeModal()}
-        >
-          <div 
-            ref={modalRef}
-            className="bg-white rounded-[2rem] max-w-7xl w-full h-auto max-h-none lg:h-[85vh] overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.1)] relative flex flex-col lg:flex-row"
-          >
-            {/* Close Button - Sticky/Fixed relative to modal */}
-            <button
-              onClick={closeModal}
-              className="absolute top-8 right-8 z-[110] p-4 bg-black/5 hover:bg-black/10 rounded-full transition-all duration-300 backdrop-blur-md group hover:scale-110 active:scale-95"
-            >
-              <X size={24} className="text-gray-900" />
-            </button>
-
-            {/* Left: Media/Image Section (Sticky on scroll or fixed height) */}
-            <div className="lg:w-[55%] h-[40vh] lg:h-full relative overflow-hidden bg-[#f9f9f9]">
-              <img 
-                src={selectedProject.image_url} 
-                alt={selectedProject.title}
-                className="w-full h-full object-cover modal-animate"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none"></div>
-              
-              {/* Project Type Badge */}
-              <div className="absolute bottom-8 left-8 modal-animate">
-                <span className="px-5 py-2.5 bg-white/90 backdrop-blur-md rounded-full text-[10px] font-mono text-gray-900 uppercase tracking-[0.2em] shadow-sm">
-                  {selectedProject.project_type || 'Selected Experience'}
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Detailed Content Section (Scrollable) */}
-            <div className="lg:w-[45%] h-full flex flex-col bg-white overflow-hidden">
-              <div className="flex-1 overflow-y-auto p-8 md:p-14 lg:p-16 space-y-12 custom-scrollbar" data-lenis-prevent>
-                
-                {/* Header Information */}
-                <div className="space-y-6">
-                  <div className="modal-animate flex items-center gap-3">
-                    <span className="h-[1px] w-8 bg-black/20 text-black"></span>
-                    <span className="text-[10px] font-mono text-gray-400 uppercase tracking-[0.3em]">
-                      Project Overview
-                    </span>
-                  </div>
-                  
-                  <h2 className="modal-animate text-[clamp(2rem,4vw,3.5rem)] font-arsenica text-gray-900 leading-[1.1]">
-                    {selectedProject.title}
-                  </h2>
-                  
-                  {selectedProject.subtitle && (
-                    <p className="modal-animate text-lg font-mono italic text-gray-500 border-l-2 border-black/5 pl-6 leading-relaxed">
-                      {stripHtml(selectedProject.subtitle)}
-                    </p>
-                  )}
-                </div>
-
-                {/* Main Description */}
-                <div className="modal-animate space-y-6">
-                  <h3 className="text-[11px] font-mono text-gray-900 uppercase tracking-[0.2em] opacity-40">
-                    Background
-                  </h3>
-                  <div className="prose prose-sm lg:prose-base text-gray-600 leading-[1.8] font-sans">
-                    {stripHtml(selectedProject.long_description || selectedProject.description || selectedProject.subtitle) || "This is a archived project showcasing modern web development practices and innovative design solutions."}
-                  </div>
-                </div>
-
-                {/* Tech & Features Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                  {/* Technologies */}
-                  {selectedProject.technologies && selectedProject.technologies.length > 0 && (
-                    <div className="modal-animate space-y-6">
-                      <h3 className="text-[11px] font-mono text-gray-900 uppercase tracking-[0.2em] opacity-40">
-                        Capabilities
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedProject.technologies.map((tech, index) => (
-                          <span
-                            key={index}
-                            className="px-4 py-2 bg-gray-50 text-[11px] font-mono text-gray-600 rounded-full border border-gray-100 hover:bg-black hover:text-white transition-all duration-300 cursor-default"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Highlights/Features */}
-                  {selectedProject.features && selectedProject.features.length > 0 && (
-                    <div className="modal-animate space-y-6">
-                      <h3 className="text-[11px] font-mono text-gray-900 uppercase tracking-[0.2em] opacity-40">
-                        Highlights
-                      </h3>
-                      <ul className="space-y-3">
-                        {selectedProject.features.slice(0, 5).map((feature, index) => (
-                          <li key={index} className="flex items-start gap-3 text-sm text-gray-600 group">
-                            <div className="w-1 h-1 bg-black/20 rounded-full mt-2 group-hover:bg-black transition-colors"></div>
-                            <span className="leading-relaxed">{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Project Links / Actions */}
-                <div className="modal-animate pt-8 space-y-4">
-                  {selectedProject.link && (
-                    <a
-                      href={selectedProject.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between w-full px-8 py-5 bg-black text-white hover:bg-gray-900 transition-all duration-500 rounded-full group"
-                    >
-                      <span className="font-medium">Visit Live Experience</span>
-                      <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </a>
-                  )}
-                  {selectedProject.github_url && (
-                    <a
-                      href={selectedProject.github_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between w-full px-8 py-5 border border-black/10 text-gray-900 hover:bg-gray-50 transition-all duration-500 rounded-full group"
-                    >
-                      <span className="font-medium">Repository Details</span>
-                      <Github size={18} className="opacity-40 group-hover:opacity-100 transition-opacity" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Footer info (Static in content column) */}
-              <div className="px-8 py-6 border-t border-gray-50 flex items-center justify-between bg-gray-50/50">
-                <span className="text-[10px] font-mono text-gray-400">© 2026 Atharva</span>
-                <span className="text-[10px] font-mono text-gray-400">Case Study v1.0</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Footer */}
       <div className="mt-32">

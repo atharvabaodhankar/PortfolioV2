@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-// import Shery from 'sheryjs'; // TODO: Fix Shery imports
 import { useLoader } from '../context/LoaderContext';
 import useParallaxTilt from '../hooks/useParallaxTilt';
 import heroImg from '../assets/imgs/hero-img-2.jpeg';
@@ -22,13 +21,6 @@ const Hero = () => {
   useGSAP(() => {
     if (!isLoaded) return;
 
-    // Magnet effect (TODO: Re-enable when Shery is properly imported)
-    // if (window.matchMedia('(min-width: 768px)').matches) {
-    //   Shery.makeMagnet('.hero-img, .logo', {
-    //     ease: 'cubic-bezier(0.23, 1, 0.320, 1)',
-    //     duration: 1,
-    //   });
-    // }
       const tl = gsap.timeline();
 
       tl.from('.hero-img', {

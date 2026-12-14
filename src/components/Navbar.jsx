@@ -302,14 +302,13 @@ const Navbar = () => {
           <div 
             ref={closeBtnRef}
             className="nav-close-trigger absolute top-6 left-6 md:left-auto md:right-12 md:top-10 w-14 h-14 md:w-16 md:h-16 rounded-full border border-white/20 flex items-center justify-center cursor-pointer group hover:bg-white hover:scale-110 transition-all duration-300 z-50 backdrop-blur-sm"
+            data-cursor-hide
             onClick={toggleNav}
             onMouseEnter={() => {
                 gsap.to(closeBtnRef.current, { scale: 1.1, duration: 0.3 });
-                gsap.to('.ferro-mouse-follower-ball', { scale: 0, opacity: 0 }); // Hide global cursor for clean interaction
             }}
             onMouseLeave={() => {
                 gsap.to(closeBtnRef.current, { scale: 1, x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-                 gsap.to('.ferro-mouse-follower-ball', { scale: 1, opacity: 1 });
             }}
             onMouseMove={(e) => {
                 const bg = closeBtnRef.current;

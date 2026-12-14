@@ -1,0 +1,50 @@
+.cursor-ball,
+.cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cursor-ball {
+  z-index: 999999;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  mix-blend-mode: difference;
+  will-change: transform, width, height;
+}
+
+/* Sits above the blended ball without blending, so the text stays readable. */
+.cursor-label {
+  z-index: 1000000;
+  color: #0a0a0b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+/* The custom cursor hides over media, so keep the native arrow there; linked media still shows a pointer. */
+img,
+picture,
+video,
+canvas,
+.work-portrait,
+.tilt-card,
+.image-container {
+  cursor: default;
+}
+
+a img,
+button img,
+.project-card img,
+.cert-item img {
+  cursor: pointer;
+}

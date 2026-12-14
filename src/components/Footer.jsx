@@ -149,7 +149,6 @@ const Footer = () => {
           <Magnetic strength={0.35}>
             <button
               type="button"
-              data-magnetic="true"
               onClick={handleBackToTop}
               className="self-start px-5 py-2.5 border border-white/20 rounded-full text-xs font-mono uppercase tracking-[0.2em] text-white/80 hover:bg-white hover:text-[#0b0b0b] hover:border-white transition-colors duration-300 cursor-pointer"
             >

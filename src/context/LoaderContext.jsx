@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState } from 'react';
 
 const LoaderContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useLoader = () => {
   const context = useContext(LoaderContext);
   if (!context) {
@@ -12,18 +13,11 @@ export const useLoader = () => {
 
 export const LoaderProvider = ({ children }) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-
-  const markAsLoaded = () => {
-    setIsLoaded(true);
-  };
-
-  const updateProgress = (progress) => {
-    setLoadingProgress(progress);
-  };
+  // Stable identity so usePreloader does not restart when the provider re-renders
+  const markAsLoaded = useCallback(() => setIsLoaded(true), []);
 
   return (
-    <LoaderContext.Provider value={{ isLoaded, loadingProgress, markAsLoaded, updateProgress }}>
+    <LoaderContext.Provider value={{ isLoaded, markAsLoaded }}>
       {children}
     </LoaderContext.Provider>
   );

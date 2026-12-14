@@ -557,7 +557,7 @@ const Education = () => {
                 <button
                   type="button"
                   onClick={() => handleCopyPreimage('b0', BLOCK_0_PREIMAGE)}
-                  className="ferro-btn text-[11px] font-mono underline underline-offset-4 hover:opacity-70 cursor-pointer"
+                  className="text-[11px] font-mono underline underline-offset-4 hover:opacity-70 cursor-pointer"
                   style={{ color: ACCENT_COLOR }}
                 >
                   {copiedBlock === 'b0' ? 'Copied shasum cmd ✓' : 'Verify SHA-256 ↗'}
@@ -677,7 +677,7 @@ const Education = () => {
                 <button
                   type="button"
                   onClick={() => handleCopyPreimage('b1', BLOCK_1_PREIMAGE)}
-                  className="ferro-btn text-[11px] font-mono underline underline-offset-4 hover:opacity-70 cursor-pointer"
+                  className="text-[11px] font-mono underline underline-offset-4 hover:opacity-70 cursor-pointer"
                   style={{ color: ACCENT_COLOR }}
                 >
                   {copiedBlock === 'b1' ? 'Copied shasum cmd ✓' : 'Verify SHA-256 ↗'}
