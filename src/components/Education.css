@@ -82,8 +82,8 @@
 .edu[data-mode='pinned'] .edu-chapters {
   position: absolute;
   left: 6vw;
-  bottom: 22svh;
-  width: min(760px, 88vw);
+  bottom: 20svh;
+  width: min(980px, 88vw);
   display: block;
 }
 
@@ -98,8 +98,10 @@
   position: absolute;
   right: auto;
   left: 50%;
-  top: 46%;
-  translate: -50% -50%;
+  left: auto;
+  right: 4vw;
+  top: 40%;
+  translate: 0 -50%;
   opacity: 1;
 }
 
@@ -177,7 +179,7 @@
   display: flex;
   font-family: 'Bodoni Moda', serif;
   font-weight: 300;
-  font-size: clamp(9rem, 31vw, 46rem);
+  font-size: clamp(9rem, min(26vw, 46svh), 40rem);
   line-height: 1;
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.22);
@@ -252,7 +254,8 @@
 
 .edu-chapter-title {
   margin-top: 2.2rem;
-  font-size: clamp(3.4rem, 6vw, 8rem);
+  /* Sized by width and height so short laptop screens keep the block clear of the top labels */
+  font-size: clamp(3rem, min(5.6vw, 9svh), 8rem);
   line-height: 0.92;
   letter-spacing: -0.01em;
   color: #fff;
@@ -283,7 +286,7 @@
   font-family: 'Bodoni Moda', serif;
   font-style: italic;
   font-weight: 300;
-  font-size: clamp(4.4rem, 6vw, 8rem);
+  font-size: clamp(4rem, min(5.6vw, 9svh), 8rem);
   line-height: 1;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -433,7 +436,10 @@
   }
 
   .edu[data-mode='pinned'] .edu-odo {
+    right: auto;
+    left: 50%;
     top: 30%;
+    translate: -50% -50%;
   }
 
   .edu-hud-tr {

@@ -4,6 +4,8 @@ import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
 import ScrambleTextPlugin from 'gsap/ScrambleTextPlugin';
+import useFontsReady from '../hooks/useFontsReady';
+import { refreshInOrder } from '../lib/scrollOrder';
 import { ArrowUpRight, ShieldCheck, X } from 'lucide-react';
 import './Certifications.css';
 
@@ -119,6 +121,7 @@ const Card = ({ cert, index, flipped, onFlip }) => (
 );
 
 export default function Certifications() {
+  const fontsReady = useFontsReady();
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const [flipped, setFlipped] = useState({});
@@ -151,6 +154,8 @@ export default function Certifications() {
 
   useGSAP(
     () => {
+      // Split and measure text only with the real fonts
+      if (!fontsReady) return undefined;
       const section = sectionRef.current;
       const q = gsap.utils.selector(section);
       // The pinned deck and the inline (small-screen) cards are separate sets
@@ -278,12 +283,14 @@ export default function Certifications() {
         });
       });
 
+      refreshInOrder();
+
       return () => {
         mm.revert();
         heading.revert();
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [fontsReady], revertOnUpdate: true }
   );
 
   /* ---------------- Lightbox ---------------- */

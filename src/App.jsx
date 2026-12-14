@@ -41,6 +41,7 @@ import webPhotoEditor from './assets/imgs/Web_Photo_Editor.jpg';
 
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { refreshInOrder } from './lib/scrollOrder';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,8 +55,8 @@ function PortfolioPage() {
   useEffect(() => {
     if (!isLoaded) return;
 
-    ScrollTrigger.refresh();
-    const handleResize = () => ScrollTrigger.refresh();
+    refreshInOrder();
+    const handleResize = () => refreshInOrder();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [isLoaded]);

@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
+import useFontsReady from '../hooks/useFontsReady';
+import { refreshInOrder } from '../lib/scrollOrder';
 import './Education.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -54,6 +56,11 @@ const CHAPTERS = [
   },
 ];
 
+const readViewport = () =>
+  typeof window === 'undefined'
+    ? { w: 1440, h: 900 }
+    : { w: document.documentElement.clientWidth, h: window.innerHeight };
+
 const short = (hash) => `${hash.slice(0, 8)}…${hash.slice(-4)}`;
 
 // One odometer column: digits 0–9 plus a trailing 0 so the roll can wrap smoothly
@@ -79,18 +86,34 @@ const columnPosition = (value, place) => {
 
 const Education = () => {
   const sectionRef = useRef(null);
-  const [size, setSize] = useState({ w: 1440, h: 900 });
+  const fontsReady = useFontsReady();
+  // Measured synchronously so the first render (and the timeline built from it) is already correct
+  const [size, setSize] = useState(readViewport);
   const [copied, setCopied] = useState(null);
   const progress = btechProgress();
 
-  useLayoutEffect(() => {
-    const el = sectionRef.current;
-    const measure = () => setSize({ w: el.clientWidth, h: window.innerHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+  // Only resize the cut-out sheet for real layout changes (width, or a big height change); mobile
+  // address-bar show/hide must not rebuild anything. The pinned timeline itself is never rebuilt
+  // for a resize: ScrollTrigger refreshes it in place, so pin order with later sections stays right.
+  useEffect(() => {
+    const onResize = () =>
+      setSize((prev) => {
+        const next = readViewport();
+        return next.w !== prev.w || Math.abs(next.h - prev.h) > 160 ? next : prev;
+      });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  // After the sheet re-renders at a new size, recompute the dive point and pin positions
+  const firstSize = useRef(true);
+  useEffect(() => {
+    if (firstSize.current) {
+      firstSize.current = false;
+      return;
+    }
+    refreshInOrder();
+  }, [size.w, size.h]);
 
   const copyPreimage = async (id, preimage) => {
     try {
@@ -104,6 +127,7 @@ const Education = () => {
 
   useGSAP(
     () => {
+      if (!fontsReady) return undefined;
       const section = sectionRef.current;
       const q = gsap.utils.selector(section);
       const strips = q('.edu-odo-strip');
@@ -147,7 +171,7 @@ const Education = () => {
               const box = cutText.getExtentOfChar(6);
               return `${box.x + box.width / 2} ${box.y + box.height * 0.66}`;
             } catch {
-              return `${size.w / 2} ${size.h / 2}`;
+              return `${window.innerWidth / 2} ${window.innerHeight / 2}`;
             }
           };
 
@@ -204,8 +228,8 @@ const Education = () => {
 
           // 1. Dive through the ink
           tl.to(q('.edu-intro'), { autoAlpha: 0, y: -30, duration: 0.3 }, 0.1)
-            .to(zoomGroup, { scale: desktop ? 140 : 110, svgOrigin: divePoint, duration: 1.3, ease: 'power3.in' }, 0.1)
-            .to(sheet, { opacity: 0, duration: 0.25 }, 1.2)
+            .to(zoomGroup, { scale: desktop ? 90 : 70, svgOrigin: divePoint, duration: 1.3, ease: 'power3.in' }, 0.1)
+            .to(sheet, { opacity: 0, duration: 0.3 }, 1.05)
             .to(q('.edu-odo'), { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'power3.out' }, 1.2)
             .to(q('.edu-hud'), { autoAlpha: 1, duration: 0.4 }, 1.3);
 
@@ -235,8 +259,7 @@ const Education = () => {
           // 5. Seal: the ledger collapses into a single point
           tl.to(q('.edu-dark'), { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'power3.inOut' }, 7.2)
             .to(q('.edu-seal'), { scale: 1, autoAlpha: 1, duration: 0.3, ease: 'back.out(3)' }, 7.95)
-            .to(q('.edu-seal'), { scale: 0, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 8.4)
-            .to({}, { duration: 0.2 });
+            .to(q('.edu-seal'), { scale: 0, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, 8.25);
 
           return () => {
             titleSplits.forEach((s) => s.revert());
@@ -245,9 +268,10 @@ const Education = () => {
         }
       );
 
+      refreshInOrder();
       return () => mm.revert();
     },
-    { scope: sectionRef, dependencies: [size.w, size.h], revertOnUpdate: true }
+    { scope: sectionRef, dependencies: [fontsReady], revertOnUpdate: true }
   );
 
   // Title metrics for the cut-out sheet
@@ -288,7 +312,7 @@ const Education = () => {
                 <span className="edu-tag">Block #{c.block}</span>
                 <span>{c.years}</span>
               </p>
-              <h3 className="edu-chapter-title font-arsenica" data-cursor="text">
+              <h3 className="edu-chapter-title font-arsenica">
                 {c.title}
               </h3>
               <p className="edu-chapter-body edu-school">{c.school}</p>

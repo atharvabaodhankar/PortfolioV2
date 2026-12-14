@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
+import useFontsReady from '../hooks/useFontsReady';
+import { refreshInOrder } from '../lib/scrollOrder';
 import './Skills.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -60,6 +62,7 @@ const LIFT = 46; // extra px the active plate rises
 const DIM = 0.72; // opacity of the white fog over inactive plates
 
 const Skills = () => {
+  const fontsReady = useFontsReady();
   const sectionRef = useRef(null);
   const sceneRef = useRef(null);
   const spinRef = useRef(null);
@@ -67,6 +70,8 @@ const Skills = () => {
 
   useGSAP(
     () => {
+      // Split and measure text only with the real fonts
+      if (!fontsReady) return undefined;
       const section = sectionRef.current;
       const q = gsap.utils.selector(section);
       const slots = q('.craft-slot');
@@ -236,12 +241,14 @@ const Skills = () => {
         highlight(0);
       });
 
+      refreshInOrder();
+
       return () => {
         mm.revert();
         heading.revert();
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [fontsReady], revertOnUpdate: true }
   );
 
   return (
