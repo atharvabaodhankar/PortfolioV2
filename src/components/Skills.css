@@ -1,0 +1,223 @@
+/* Areas of Craft — isometric system stack */
+
+.craft {
+  --ink: #0a0a0b;
+  --paper: #fafaf9;
+  --accent: #d9381e;
+  --plate: clamp(200px, 25vw, 380px);
+}
+
+.craft-grid {
+  background-image:
+    linear-gradient(rgba(10, 10, 11, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 11, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 55%, #000 30%, transparent 80%);
+}
+
+/* ---------- Layout: list mode (default, mobile, reduced motion) ---------- */
+.craft-body {
+  padding: 3rem 0 10rem;
+}
+
+.craft-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 7rem;
+}
+
+.craft-stage {
+  position: sticky;
+  top: 70px;
+  z-index: 2;
+  height: 46svh;
+  min-height: 320px;
+  background: linear-gradient(to bottom, var(--paper) 78%, rgba(250, 250, 249, 0));
+  --plate: clamp(150px, 42vw, 260px);
+}
+
+/* ---------- Layout: pinned mode (desktop with motion) ---------- */
+.craft[data-mode='pinned'] {
+  height: 100svh;
+}
+
+.craft[data-mode='pinned'] .craft-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.craft[data-mode='pinned'] .craft-body {
+  flex: 1;
+  min-height: 0;
+  padding: 2rem 0 4rem;
+  align-items: center;
+}
+
+.craft[data-mode='pinned'] .craft-panels {
+  display: block;
+  height: 100%;
+  min-height: 360px;
+}
+
+.craft[data-mode='pinned'] .craft-panel {
+  position: absolute;
+  inset: 50% 0 auto 0;
+  translate: 0 -50%;
+}
+
+.craft[data-mode='pinned'] .craft-stage {
+  position: relative;
+  top: auto;
+  height: 100%;
+  background: none;
+  --plate: clamp(220px, 22vw, 340px);
+  --scene-x: 38%;
+}
+
+/* ---------- 3D scene ---------- */
+.craft-tilt,
+.craft-scene,
+.craft-spin,
+.craft-slot,
+.craft-plate {
+  transform-style: preserve-3d;
+}
+
+.craft-stage {
+  perspective: 2200px;
+  perspective-origin: 50% 35%;
+}
+
+.craft-tilt {
+  position: absolute;
+  inset: 0;
+}
+
+.craft-scene {
+  position: absolute;
+  left: var(--scene-x, 50%);
+  top: 56%;
+  width: var(--plate);
+  height: var(--plate);
+  margin: calc(var(--plate) / -2) 0 0 calc(var(--plate) / -2);
+}
+
+.craft-spin,
+.craft-slot {
+  position: absolute;
+  inset: 0;
+}
+
+.craft-plate {
+  position: absolute;
+  inset: 0;
+  background-color: #fff;
+  background-image:
+    linear-gradient(rgba(10, 10, 11, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 11, 0.07) 1px, transparent 1px);
+  background-size: calc(var(--plate) / 10) calc(var(--plate) / 10);
+  border: 1px solid var(--ink);
+  /* Offset shadow in the plate's own plane reads as slab thickness once the scene is tilted */
+  box-shadow: 7px 7px 0 0 var(--ink);
+  will-change: transform, opacity;
+}
+
+.craft-skin {
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle at 50% 50%, rgba(217, 56, 30, 0.12), rgba(217, 56, 30, 0.02) 70%);
+  box-shadow: 7px 7px 0 0 var(--accent), 0 0 60px rgba(217, 56, 30, 0.25);
+  opacity: 0;
+}
+
+.craft-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(250, 250, 249, 0.92);
+  pointer-events: none;
+}
+
+.craft-plate-label {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(8px, 0.75vw, 11px);
+  letter-spacing: 0.18em;
+  color: rgba(10, 10, 11, 0.6);
+}
+
+.craft-plate-index {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Bodoni Moda', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: calc(var(--plate) * 0.34);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(10, 10, 11, 0.35);
+}
+
+.craft-plate-ring {
+  position: absolute;
+  inset: 0;
+}
+
+.craft-plate-ring i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  background: var(--ink);
+  transform: rotate(var(--a)) translateY(calc(var(--plate) * -0.36));
+}
+
+/* Vertical data beam running up through the plates (+Z) */
+.craft-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: linear-gradient(to bottom, var(--accent), rgba(217, 56, 30, 0.35));
+  box-shadow: 0 0 18px rgba(217, 56, 30, 0.6);
+}
+
+/* ---------- Layer index ---------- */
+.craft-nav {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  flex-direction: column;
+  gap: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.craft-nav-item {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  color: rgba(10, 10, 11, 0.32);
+  transition: color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.craft-nav-item.is-active {
+  color: var(--ink);
+  transform: translateX(-8px);
+}
+
+.craft-nav-item.is-active span:first-child {
+  color: var(--accent);
+}

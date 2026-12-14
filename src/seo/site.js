@@ -7,21 +7,21 @@ export const LOCALE = 'en_IN';
 export const TWITTER_HANDLE = '@atharvabaodhankar';
 export const THEME_COLOR = '#0A0A0B';
 
-export const DEFAULT_TITLE = 'Atharva Baodhankar — Blockchain, Web3 & Full Stack Engineer';
+export const DEFAULT_TITLE = 'Atharva Baodhankar — Blockchain, Web3 & Cloud Engineer';
 export const DEFAULT_DESCRIPTION =
-  'Atharva Baodhankar is a blockchain, Web3 and full-stack engineer from India building zero-knowledge, ERC-4337 and cloud systems such as ZKredential, erc4337-kit, Socio3 and ChainVidya.';
+  'Atharva Baodhankar is a blockchain, Web3 and AWS-certified cloud engineer from India building zero-knowledge credentials, ERC-4337 account abstraction and decentralized apps like ZKredential, erc4337-kit and Socio3.';
 
 export const DEFAULT_IMAGE = {
   url: `${SITE_URL}/og-image.png`,
   width: 1200,
   height: 630,
   type: 'image/png',
-  alt: 'Atharva Baodhankar — Blockchain, Web3 & Full Stack Engineer',
+  alt: 'Atharva Baodhankar — Blockchain, Web3 & Cloud Engineer',
 };
 
 export const PERSON = {
   name: 'Atharva Baodhankar',
-  jobTitle: 'Blockchain & Full Stack Engineer',
+  jobTitle: 'Blockchain, Web3 & Cloud Engineer',
   email: 'baodhankaratharva@gmail.com',
   locality: 'Solapur',
   region: 'Maharashtra',
@@ -33,15 +33,14 @@ export const PERSON = {
   knowsAbout: [
     'Blockchain',
     'Web3',
+    'Cloud Computing',
+    'Amazon Web Services (AWS)',
+    'Smart Contracts',
+    'Solidity',
     'Zero-Knowledge Proofs',
     'ERC-4337 Account Abstraction',
-    'Solidity',
     'Distributed Systems',
     'System Design',
-    'Cloud Infrastructure',
-    'AWS',
-    'React',
-    'Node.js',
     'Full Stack Development',
   ],
   education: [
@@ -267,7 +266,7 @@ export const caseStudySeo = (study, slug) => ({
 });
 
 export const ARCHIVE_SEO = {
-  pageTitle: `Projects — Web3, Zero-Knowledge & Full Stack Work | ${SITE_NAME}`,
+  pageTitle: `Projects — Blockchain, Web3 & Cloud Work | ${SITE_NAME}`,
   description:
     'Every project by Atharva Baodhankar: Web3 and blockchain apps, zero-knowledge systems, developer tooling, real-time analytics and full-stack products, with case studies and source code.',
 };

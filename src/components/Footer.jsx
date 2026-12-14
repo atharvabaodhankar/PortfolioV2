@@ -139,7 +139,7 @@ const Footer = () => {
               Atharva Baodhankar
             </h2>
             <p className="text-white/60 text-base sm:text-lg md:text-xl font-light tracking-wide mt-2">
-              Web • Systems • Blockchain
+              Blockchain • Web3 • Cloud
             </p>
             <p className="text-white/40 text-sm sm:text-base font-light tracking-wider mt-3 max-w-md leading-relaxed">
               Designing systems that feel simple.

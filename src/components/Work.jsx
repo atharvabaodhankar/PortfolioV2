@@ -37,7 +37,7 @@ const INTENTS = [
 ];
 
 const EMAIL = 'baodhankaratharva@gmail.com';
-const MARQUEE_TEXT = 'AVAILABLE FOR WORK • WEB • BLOCKCHAIN • AI • ';
+const MARQUEE_TEXT = 'AVAILABLE FOR WORK • BLOCKCHAIN • WEB3 • CLOUD • ';
 
 const formatIST = () =>
   new Intl.DateTimeFormat('en-IN', {

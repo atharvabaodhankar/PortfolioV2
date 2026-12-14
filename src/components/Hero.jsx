@@ -52,7 +52,7 @@ const Hero = () => {
     <header id="hero" ref={heroRef} className="h-screen flex items-center justify-center relative bg-white">
       <div className="hero flex items-center justify-center flex-col">
         {/* Semantic H1 for screen readers and SEO crawlers */}
-        <h1 className="sr-only">Atharva Baodhankar — Blockchain, Web3 &amp; Full Stack Engineer</h1>
+        <h1 className="sr-only">Atharva Baodhankar — Blockchain, Web3 &amp; Cloud Engineer</h1>
         
         {/* Visual elements for layout and GSAP animation */}
         <div aria-hidden="true" className="visual-h1 hero-hover text-[13vw] md:text-[7vw] font-light -mb-8 md:-mb-20 z-[2] select-none font-arsenica text-[#1a1a1a]">
@@ -72,7 +72,7 @@ const Hero = () => {
         <div aria-hidden="true" className="visual-h2 hero-hover text-[13vw] md:text-[7vw] font-light -mt-8 md:-mt-20 z-[2] select-none font-arsenica text-[#1a1a1a]">
           BAODHANKAR
         </div>
-        <p className="text-xl md:text-[3rem] mt-8 md:mt-16 font-light text-center px-4 md:px-0">Systems • Blockchain • AI Tooling  • Cloud</p>
+        <p className="text-xl md:text-[3rem] mt-8 md:mt-16 font-light text-center px-4 md:px-0">Blockchain • Web3 • Cloud</p>
       </div>
     </header>
   );

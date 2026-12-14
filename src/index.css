@@ -8,6 +8,8 @@
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
+    /* Trial font has no digits: let numerals fall through to Bodoni Moda */
+    unicode-range: U+0000-002F, U+003A-10FFFF;
 }
 
 @font-face {
@@ -16,6 +18,8 @@
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;
+    /* Trial font has no digits: let numerals fall through to Bodoni Moda */
+    unicode-range: U+0000-002F, U+003A-10FFFF;
 }
 
 @font-face {
@@ -24,6 +28,8 @@
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
+    /* Trial font has no digits: let numerals fall through to Bodoni Moda */
+    unicode-range: U+0000-002F, U+003A-10FFFF;
 }
 
 @font-face {
@@ -32,12 +38,14 @@
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;
+    /* Trial font has no digits: let numerals fall through to Bodoni Moda */
+    unicode-range: U+0000-002F, U+003A-10FFFF;
 }
 
 /* Custom Font Classes */
 .font-arsenica,
 .font-arsenica * {
-    font-family: ArsenicaDemibold, ArsenicaMedium, serif !important;
+    font-family: ArsenicaDemibold, ArsenicaMedium, 'Bodoni Moda', serif !important;
 }
 
 * {
@@ -198,7 +206,7 @@ p {
 .logo a {
     font-size: 3rem;
     font-weight: 300;
-    font-family: ArsenicaDemibold;
+    font-family: ArsenicaDemibold, 'Bodoni Moda', serif;
     color: #000;
 }
 

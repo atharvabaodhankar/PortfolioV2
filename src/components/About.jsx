@@ -119,7 +119,7 @@ const About = () => {
                 className="italic text-[#1A1A1A] relative inline-block text-[1.1em] font-normal"
                 style={{ fontFamily: "'Bodoni Moda', serif" }}
               >
-                Blockchain & Cloud Engineer
+                Blockchain, Web3 & Cloud Engineer
                 <svg
                   className="absolute w-full h-2.5 -bottom-1 left-0 text-[#1A1A1A]/20 -z-10"
                   preserveAspectRatio="none"
@@ -178,12 +178,12 @@ const About = () => {
           {/* Architectural Skill / Focus Tags */}
           <div className="flex flex-wrap gap-2.5 pt-2">
             {[
-              'Distributed Systems',
-              'Cloud Infrastructure',
               'Blockchain Protocols',
+              'Web3 & Smart Contracts',
+              'Cloud Infrastructure',
+              'Zero-Knowledge Systems',
+              'Distributed Systems',
               'System Design',
-              'API Architecture',
-              'Developer Tooling',
             ].map((skill, idx) => (
               <span
                 key={skill}

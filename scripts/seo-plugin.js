@@ -114,14 +114,14 @@ const projectCard = (p) =>
 
 const renderHomeBody = ({ featured }) => `
       <header>
-        <h1>${esc(PERSON.name)} — Blockchain, Web3 &amp; Full Stack Engineer</h1>
+        <h1>${esc(PERSON.name)} — Blockchain, Web3 &amp; Cloud Engineer</h1>
         <p>${esc(DEFAULT_DESCRIPTION)}</p>
       </header>
       <section>
         <h2>About</h2>
-        <p>I'm ${esc(PERSON.name)}, a blockchain and cloud engineer interested in designing scalable systems, exploring distributed architectures and building real-world technology products.</p>
+        <p>I'm ${esc(PERSON.name)}, a blockchain, Web3 and cloud engineer interested in designing scalable systems, exploring distributed architectures and building real-world technology products.</p>
         <p>From full-stack applications to blockchain infrastructure, I turn complex technical ideas into working products, with a focus on how systems are designed, how components communicate and how they scale.</p>
-        <p>Focus areas: Distributed Systems, Cloud Infrastructure, Blockchain Protocols, System Design, API Architecture, Developer Tooling. Based in ${esc(PERSON.locality)}, India.</p>
+        <p>Focus areas: Blockchain Protocols, Web3 &amp; Smart Contracts, Cloud Infrastructure, Zero-Knowledge Systems, Distributed Systems, System Design. Based in ${esc(PERSON.locality)}, India.</p>
       </section>
       <section>
         <h2>Selected projects</h2>

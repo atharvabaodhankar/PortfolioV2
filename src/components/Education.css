@@ -1,0 +1,446 @@
+/* Academic Journey — "Into the ink" */
+
+.edu {
+  --ink: #0a0a0b;
+  --cream: #f4f1ea;
+  --accent: #d9381e;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---------- Static mode (reduced motion / no JS): readable ledger ---------- */
+.edu-dark {
+  position: relative;
+  background: var(--ink);
+  color: var(--cream);
+  overflow: hidden;
+  padding: 14rem 6vw 16rem;
+}
+
+.edu-sheet,
+.edu-intro,
+.edu-seal {
+  display: none;
+}
+
+.edu-chapters {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 8rem;
+  max-width: 760px;
+}
+
+.edu-odo {
+  position: absolute;
+  right: -2vw;
+  top: 4rem;
+  opacity: 0.6;
+}
+
+.edu-rail {
+  display: none;
+}
+
+.edu-hud-tl {
+  position: absolute;
+  left: 6vw;
+  top: 6rem;
+}
+
+.edu-hud-tr {
+  display: none;
+}
+
+/* ---------- Pinned mode ---------- */
+.edu[data-mode='pinned'] {
+  height: 100svh;
+  overflow: hidden;
+}
+
+.edu[data-mode='pinned'] .edu-dark {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+
+.edu[data-mode='pinned'] .edu-sheet {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.edu[data-mode='pinned'] .edu-intro {
+  display: flex;
+}
+
+.edu[data-mode='pinned'] .edu-seal {
+  display: block;
+}
+
+.edu[data-mode='pinned'] .edu-chapters {
+  position: absolute;
+  left: 6vw;
+  bottom: 22svh;
+  width: min(760px, 88vw);
+  display: block;
+}
+
+.edu[data-mode='pinned'] .edu-chapter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.edu[data-mode='pinned'] .edu-odo {
+  position: absolute;
+  right: auto;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  opacity: 1;
+}
+
+.edu[data-mode='pinned'] .edu-rail {
+  display: block;
+}
+
+.edu[data-mode='pinned'] .edu-hud-tr {
+  display: block;
+}
+
+/* ---------- Cut-out title sheet ---------- */
+.edu-cut-group text {
+  font-family: ArsenicaDemibold, 'Bodoni Moda', serif;
+  letter-spacing: -0.02em;
+}
+
+.edu-intro {
+  position: absolute;
+  inset: auto 6vw 6svh 6vw;
+  z-index: 6;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(10, 10, 11, 0.5);
+  pointer-events: none;
+}
+
+.edu-intro p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.edu-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- Atmosphere ---------- */
+.edu-glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 30% 40%, rgba(217, 56, 30, 0.38), transparent 70%),
+    radial-gradient(35% 30% at 72% 62%, rgba(120, 90, 255, 0.16), transparent 70%);
+  filter: blur(20px);
+  animation: edu-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes edu-drift {
+  to {
+    transform: translate3d(6%, -4%, 0) rotate(8deg);
+  }
+}
+
+.edu-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* ---------- Odometer ---------- */
+.edu-odo {
+  z-index: 1;
+  display: flex;
+  font-family: 'Bodoni Moda', serif;
+  font-weight: 300;
+  font-size: clamp(9rem, 31vw, 46rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.22);
+  letter-spacing: -0.03em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.edu-odo-col {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.edu-odo-strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.edu-odo-strip span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.edu-odo-col:last-child {
+  -webkit-text-stroke-color: rgba(217, 56, 30, 0.75);
+}
+
+/* ---------- HUD ---------- */
+.edu-hud {
+  position: absolute;
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.55);
+}
+
+.edu-hud span {
+  color: rgba(244, 241, 234, 0.3);
+}
+
+.edu[data-mode='pinned'] .edu-hud-tl {
+  left: 6vw;
+  top: 96px;
+}
+
+.edu-hud-tr {
+  right: 6vw;
+  top: 96px;
+}
+
+/* ---------- Chapters ---------- */
+.edu-chapter-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.6);
+}
+
+.edu-tag {
+  padding: 5px 10px;
+  border: 1px solid rgba(217, 56, 30, 0.7);
+  color: #ff7a5c;
+}
+
+.edu-chapter-title {
+  margin-top: 2.2rem;
+  font-size: clamp(3.4rem, 6vw, 8rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.edu-line {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.edu-school {
+  margin-top: 1.8rem;
+  max-width: 52ch;
+  font-size: clamp(1.5rem, 1.3vw, 1.8rem);
+  line-height: 1.5;
+  color: rgba(244, 241, 234, 0.7);
+}
+
+.edu-metric {
+  margin-top: 2.6rem;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.edu-score-value {
+  font-family: 'Bodoni Moda', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(4.4rem, 6vw, 8rem);
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.edu-metric-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.55);
+}
+
+.edu-metric-progress {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.edu-progress {
+  width: min(420px, 80vw);
+  height: 6px;
+  background: rgba(244, 241, 234, 0.12);
+  overflow: hidden;
+}
+
+.edu-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, #ff7a5c 10px 12px);
+  transform-origin: 0 50%;
+}
+
+.edu-hash {
+  margin-top: 2.6rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.45);
+}
+
+.edu-hash code {
+  font-family: var(--mono);
+  color: rgba(244, 241, 234, 0.85);
+}
+
+.edu-hash button {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #ff7a5c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.is-pending .edu-chapter-title {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 241, 234, 0.75);
+}
+
+/* ---------- Chain rail ---------- */
+.edu-rail {
+  position: absolute;
+  z-index: 3;
+  left: 6vw;
+  right: 6vw;
+  bottom: 9svh;
+  height: 40px;
+}
+
+.edu-rail-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 1px;
+  background: rgba(244, 241, 234, 0.18);
+}
+
+.edu-rail-fill {
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(217, 56, 30, 0.8);
+  transform-origin: 0 50%;
+}
+
+.edu-node-wrap {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  translate: -50% 0;
+}
+
+.edu-node-wrap:first-of-type {
+  align-items: flex-start;
+  translate: 0 0;
+}
+
+.edu-node-wrap:last-child {
+  align-items: flex-end;
+  translate: -100% 0;
+}
+
+.edu-node {
+  width: 17px;
+  height: 17px;
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  outline: 1px solid var(--accent);
+  rotate: 45deg;
+}
+
+.edu-node-pending {
+  background: transparent;
+  outline-style: dashed;
+}
+
+.edu-node-label {
+  font-family: 'Bodoni Moda', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: rgba(244, 241, 234, 0.7);
+}
+
+/* ---------- Seal ---------- */
+.edu-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 8px rgba(217, 56, 30, 0.15);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1023px) {
+  .edu[data-mode='pinned'] .edu-chapters {
+    bottom: 19svh;
+  }
+
+  .edu[data-mode='pinned'] .edu-odo {
+    top: 30%;
+  }
+
+  .edu-hud-tr {
+    display: none !important;
+  }
+
+  .edu-chapter-title {
+    font-size: clamp(3rem, 10vw, 5.6rem);
+  }
+}

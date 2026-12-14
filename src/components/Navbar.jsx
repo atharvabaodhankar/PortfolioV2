@@ -16,7 +16,7 @@ const contentMap = {
     type: 'hero-image',
     image: heroImg,
     gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    text: 'Creative Developer & Designer'
+    text: 'Blockchain, Web3 & Cloud Engineer'
   },
   about: {
     type: 'image-grid',
