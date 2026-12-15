@@ -2,11 +2,11 @@
 
 .work {
   --ink: #0a0a0b;
-  --accent: #d9381e;
+  --accent: #006b45;
   --rule: rgba(10, 10, 11, 0.16);
   position: relative;
   padding: 16rem 0 18rem;
-  background: #f7f6f2;
+  background: #fff;
   color: var(--ink);
   overflow-x: clip;
 }
@@ -53,10 +53,10 @@
 .letter {
   position: relative;
   padding: 7rem 8rem 6rem;
-  background: #fffefb;
+  background: #fff;
   box-shadow:
-    0 1px 2px rgba(60, 48, 30, 0.14),
-    0 40px 70px -34px rgba(60, 48, 30, 0.35);
+    0 1px 2px rgba(10, 10, 11, 0.14),
+    0 40px 70px -34px rgba(10, 10, 11, 0.35);
 }
 
 /* Creases where the sheet will fold */
@@ -66,8 +66,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(rgba(60, 48, 30, 0.09), transparent) 0 33.333% / 100% 14px no-repeat,
-    linear-gradient(rgba(60, 48, 30, 0.09), transparent) 0 66.666% / 100% 14px no-repeat;
+    linear-gradient(rgba(10, 10, 11, 0.09), transparent) 0 33.333% / 100% 14px no-repeat,
+    linear-gradient(rgba(10, 10, 11, 0.09), transparent) 0 66.666% / 100% 14px no-repeat;
 }
 
 .letter-stamps {
@@ -96,8 +96,8 @@
   height: 132px;
   object-fit: cover;
   object-position: 50% 30%;
-  filter: grayscale(1) contrast(1.15);
-  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: screen; /* prints the portrait in the stamp's own ink */
 }
 
 .letter-postmark {
@@ -221,7 +221,7 @@
 }
 
 .letter-message:focus {
-  --rule: rgba(217, 56, 30, 0.55);
+  --rule: rgba(0, 107, 69, 0.55);
 }
 
 .letter-foot {
@@ -257,7 +257,7 @@
   display: block;
   width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 6px 8px rgba(90, 20, 8, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(0, 40, 25, 0.35));
   transition: rotate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -274,8 +274,8 @@
 }
 
 .seal-ring {
-  fill: #c42f17;
-  stroke: #a82511;
+  fill: #005c3a;
+  stroke: #00482e;
   stroke-width: 1.5;
 }
 
@@ -320,7 +320,7 @@
   inset: 0;
   overflow: hidden;
   backface-visibility: hidden;
-  background: #fffefb;
+  background: #fff;
 }
 
 .letter-back {
@@ -328,10 +328,10 @@
   align-items: center;
   justify-content: center;
   transform: rotateX(180deg);
-  background: linear-gradient(#f1ecdf, #fbf9f2);
+  background: linear-gradient(#ececee, #f8f8f9);
   box-shadow:
-    0 0 0 1px rgba(60, 48, 30, 0.07),
-    0 18px 34px -12px rgba(60, 48, 30, 0.4);
+    0 0 0 1px rgba(10, 10, 11, 0.07),
+    0 18px 34px -12px rgba(10, 10, 11, 0.4);
 }
 
 .letter-address {

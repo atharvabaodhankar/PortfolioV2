@@ -5,7 +5,9 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 import TransitionLink from './TransitionLink';
 import { refreshInOrder } from '../lib/scrollOrder';
 import { projectImage } from '../lib/projectImage';
-import { useProjects } from '../lib/projects';
+import { SHOWCASE_PROJECTS, useProjects } from '../lib/projects';
+import { SHEETS } from '../data/showcase';
+import { projectColors } from '../data/projectColors';
 import './Projects.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -13,24 +15,22 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /*
  * Selected Works — a stack of full-screen sheets. Each project covers the one before it, which
  * tips back and shrinks underneath. The stacking is plain position: sticky, so nothing is pinned
- * and the page still works if scripts are slow. Which projects appear is set in the admin panel.
+ * and the page still works if scripts are slow. Which projects appear is set in data/showcase.js.
  */
 
-const SHOWN = 4;
+const STACK = SHOWCASE_PROJECTS.slice(0, SHEETS);
+const PAIR = SHOWCASE_PROJECTS.slice(SHEETS);
 
 export default function Projects() {
   const sectionRef = useRef(null);
-  const { projects, loading, error, retry } = useProjects();
-  const featured = projects.filter((p) => p.featured).slice(0, SHOWN);
+  const { projects, loading, error } = useProjects();
 
   useGSAP(
     () => {
-      if (loading) return undefined;
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const list = sectionRef.current.querySelector('.works-stack');
-        if (!list) return;
         const sheets = gsap.utils.toArray('.works-sheet', list);
         // Sticky items report a moving position, so every trigger is measured from the list itself
         const span = (i) => ({
@@ -57,7 +57,7 @@ export default function Projects() {
       refreshInOrder();
       return () => mm.revert();
     },
-    { dependencies: [loading, featured.length], scope: sectionRef, revertOnUpdate: true }
+    { scope: sectionRef }
   );
 
   return (
@@ -68,38 +68,47 @@ export default function Projects() {
         </h2>
       </header>
 
-      {loading && <div className="works-loading" aria-busy="true" style={{ height: `${SHOWN * 100}svh` }} />}
-
-      {error && (
-        <div className="works-error">
-          <p>The projects didn’t load. Check your connection, then try again.</p>
-          <button type="button" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      )}
-
-      {featured.length > 0 && (
-        <ol className="works-stack">
-          {featured.map((project) => (
-            <li key={project.slug} className="works-slot">
-              <TransitionLink to={`/projects/${project.slug}`} className="works-sheet">
-                <h3 className="works-name font-arsenica" style={{ '--chars': project.name.length }}>
-                  {project.name}
-                </h3>
-                <div className="works-about">
-                  <p className="works-lead">{project.lead}</p>
-                  {project.tech.length > 0 && <p className="works-tech">{project.tech.slice(0, 4).join(', ')}</p>}
-                  <span className="works-open">See the project</span>
-                </div>
-                <div className="works-print">
+      <ol className="works-stack">
+        {STACK.map((project) => (
+          <li key={project.slug} className="works-slot">
+            <TransitionLink
+              to={`/projects/${project.slug}`}
+              className="works-sheet"
+              style={projectColors(project.slug)}
+            >
+              <h3 className="works-name font-arsenica" style={{ '--chars': project.name.length }}>
+                {project.name}
+              </h3>
+              <div className="works-about">
+                <p className="works-lead">{project.lead}</p>
+                {project.tech.length > 0 && <p className="works-tech">{project.tech.slice(0, 4).join(', ')}</p>}
+                <span className="works-open">See the project</span>
+              </div>
+              <div className="works-print">
+                {project.image ? (
                   <img {...projectImage(project.image, 1600)} alt="" decoding="async" loading="lazy" />
-                </div>
-              </TransitionLink>
-            </li>
-          ))}
-        </ol>
-      )}
+                ) : (
+                  <pre className="works-code" aria-hidden="true">
+                    {project.code.text}
+                  </pre>
+                )}
+              </div>
+            </TransitionLink>
+          </li>
+        ))}
+      </ol>
+
+      <ul className="works-pair">
+        {PAIR.map((project) => (
+          <li key={project.slug}>
+            <TransitionLink to={`/projects/${project.slug}`}>
+              <img src={project.image} alt="" width="1800" height="1013" decoding="async" loading="lazy" />
+              <h3 className="font-arsenica">{project.name}</h3>
+              <p>{project.lead}</p>
+            </TransitionLink>
+          </li>
+        ))}
+      </ul>
 
       <TransitionLink to="/projects" className="works-all">
         <span className="font-arsenica">Everything else</span>

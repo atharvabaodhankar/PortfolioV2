@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CASE_STUDIES, ZKREDENTIAL } from '../data/caseStudies';
 import { PROJECT_LEADS } from '../data/projectLeads';
+import { SHOWCASE } from '../data/showcase';
 import { caseStudySeo, dbProjectSeo } from '../seo/site';
 import { getSlug } from './slug';
 
@@ -47,20 +48,27 @@ const fromRow = (row) => {
     image: row.image_url,
     github: seo.github,
     live: seo.live,
-    featured: !!row.is_featured,
     seo,
   };
 };
 
-export const STATIC_PROJECTS = [['zkredential', ZKREDENTIAL], ...Object.entries(CASE_STUDIES)].map(fromCaseStudy);
+// Showcase first, then two more case studies, then everything else
+const FIRST = [...SHOWCASE, 'zkredential', 'zeroleak'];
+const rank = (p) => (FIRST.includes(p.slug) ? FIRST.indexOf(p.slug) : FIRST.length);
 
-const FIRST = ['zkredential', 'erc4337-kit', 'zeroleak', 'plugmail'];
-const rank = (p) => (FIRST.includes(p.slug) ? FIRST.indexOf(p.slug) : p.featured ? FIRST.length : FIRST.length + 1);
+const byRank = (a, b) => rank(a) - rank(b); // the sort is stable: display_order is kept within each group
+
+export const STATIC_PROJECTS = [['zkredential', ZKREDENTIAL], ...Object.entries(CASE_STUDIES)]
+  .map(fromCaseStudy)
+  .sort(byRank);
+
+/** The home page's projects. They all have case studies, so nothing has to load first. */
+export const SHOWCASE_PROJECTS = STATIC_PROJECTS.filter((p) => SHOWCASE.includes(p.slug));
 
 const merge = (rows) => {
   const taken = new Set(STATIC_PROJECTS.map((p) => p.slug));
   const all = [...rows.map(fromRow).filter((p) => p.slug && !taken.has(p.slug)), ...STATIC_PROJECTS];
-  return all.sort((a, b) => rank(a) - rank(b)); // stable: display_order is kept within each group
+  return all.sort(byRank);
 };
 
 let request = null;

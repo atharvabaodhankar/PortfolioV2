@@ -7,14 +7,6 @@ export const PROJECT_LEADS = {
     lead: 'Ten-plus ready-made GSAP animations for any site, published on npm.',
     tech: ['JavaScript', 'GSAP', 'npm'],
   },
-  'socio3': {
-    lead: 'A social network where you own your posts and the community does the moderating, on-chain.',
-    tech: ['React', 'Solidity', 'Ethereum', 'IPFS'],
-  },
-  'polystudi': {
-    lead: 'Study material and a community for polytechnic students, run by students.',
-    tech: ['Supabase'],
-  },
   'amchiscript': {
     lead: 'A programming language you write in a mix of Marathi, Hindi and English.',
     tech: ['Node.js', 'Custom interpreter'],

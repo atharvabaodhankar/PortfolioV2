@@ -126,9 +126,9 @@ const fragment = /* glsl */ `#version 300 es
     float gloss = pow(max(dot(N, normalize(L + V)), 0.0), 28.0);
     float rim = pow(1.0 - abs(facing), 2.5);
 
-    vec3 cream = vec3(0.957, 0.945, 0.918);
+    vec3 cream = vec3(1.0);
     vec3 ink = vec3(0.039, 0.039, 0.043) + rim * 0.2 + gloss * 0.1;
-    vec3 paper = vec3(0.975, 0.965, 0.94) * (0.8 + 0.24 * diffuse);
+    vec3 paper = vec3(0.975) * (0.8 + 0.24 * diffuse);
     vec3 c;
 
     if (front) {
@@ -154,7 +154,7 @@ const fragment = /* glsl */ `#version 300 es
       vec3 blank = mix(paper, vec3(0.04), max(max(print.g, tick * 0.55), rule));
       c = mix(blank, written, inked);
     } else {
-      c = vec3(0.851, 0.22, 0.118) * (0.66 + 0.42 * diffuse) + gloss * 0.12;
+      c = vec3(0.0, 0.42, 0.27) * (0.66 + 0.42 * diffuse) + gloss * 0.12;
     }
 
     // Distance melts into the white page

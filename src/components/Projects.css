@@ -18,28 +18,6 @@
   letter-spacing: -0.02em;
 }
 
-.works-loading,
-.works-error {
-  background: #f7f6f2;
-}
-
-.works-error {
-  padding: 10rem 4vw;
-}
-
-.works-error p {
-  font-size: 1.9rem;
-}
-
-.works-error button {
-  min-height: 5.2rem;
-  margin-top: 2.4rem;
-  padding: 0 2.6rem;
-  border: 1px solid #0a0a0b;
-  font-size: 1.7rem;
-  cursor: pointer;
-}
-
 /* ---------- Sheets ---------- */
 .works-slot {
   position: sticky;
@@ -49,8 +27,6 @@
 }
 
 .works-sheet {
-  --sheet: #f7f6f2;
-  --type: #0a0a0b;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -62,20 +38,6 @@
   background: var(--sheet);
   color: var(--type);
   will-change: transform;
-}
-
-.works-slot:nth-child(4n + 1) .works-sheet {
-  --sheet: #d9381e;
-  --type: #fff;
-}
-
-.works-slot:nth-child(4n + 3) .works-sheet {
-  --sheet: #0a0a0b;
-  --type: #f4f1ea;
-}
-
-.works-slot:nth-child(4n) .works-sheet {
-  --sheet: #e4dccb;
 }
 
 .works-name {
@@ -136,15 +98,70 @@
   height: auto;
   aspect-ratio: auto 16 / 9;
   padding: clamp(0.6rem, 0.9vw, 1.4rem);
-  background: #fffefb;
+  background: #fff;
   box-shadow: 0 3rem 7rem -2rem rgba(0, 0, 0, 0.5);
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* A package has no screen to photograph, so its sheet shows the code */
+.works-code {
+  padding: clamp(2rem, 3vw, 5rem);
+  overflow: hidden;
+  background: #0a0a0b;
+  color: #fff;
+  box-shadow: 0 3rem 7rem -2rem rgba(0, 0, 0, 0.5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.2rem, 1.45vw, 2.6rem);
+  line-height: 1.6;
 }
 
 @media (hover: hover) {
   .works-sheet:hover .works-print img {
     transform: translateY(-2.5%) rotate(-1deg);
   }
+}
+
+/* ---------- The last two, side by side ---------- */
+.works-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8rem 4vw;
+  padding: clamp(8rem, 16vh, 16rem) 4vw 0;
+  background: #fff;
+}
+
+.works-pair a {
+  display: block;
+}
+
+.works-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 50% 0;
+  box-shadow: 0 0 0 1px rgba(10, 10, 11, 0.12);
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.works-pair a:hover img {
+  transform: translateY(-1rem);
+}
+
+.works-pair h3 {
+  margin-top: 3rem;
+  font-size: clamp(3.6rem, 4.6vw, 8.4rem);
+  line-height: 1.05;
+}
+
+.works-pair p {
+  max-width: 36ch;
+  margin-top: 1rem;
+  font-size: clamp(1.8rem, 1.5vw, 2.4rem);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 /* ---------- Everything else ---------- */
@@ -156,7 +173,7 @@
   flex-wrap: wrap;
   gap: 1.6rem 4rem;
   padding: clamp(8rem, 16vh, 16rem) 4vw;
-  background: #f7f6f2; /* runs into the contact section below */
+  background: #fff;
 }
 
 .works-all > :first-child {
@@ -178,8 +195,13 @@
 
 @media (max-width: 767px), (max-aspect-ratio: 1 / 1) {
   .works-head,
-  .works-all,
-  .works-error {
+  .works-all {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .works-pair {
+    grid-template-columns: minmax(0, 1fr);
     padding-left: 2rem;
     padding-right: 2rem;
   }
@@ -204,6 +226,10 @@
     margin-top: 2rem;
   }
 
+  .works-code {
+    font-size: clamp(1.2rem, 2.3vw, 2.4rem);
+  }
+
   /* Wider than the phone, so the screenshot stays legible */
   .works-print {
     align-self: center;
@@ -216,7 +242,7 @@
     position: relative;
   }
 
-  .works :is(.works-open, .works-print img, .works-all > :first-child) {
+  .works :is(.works-open, .works-print img, .works-pair img, .works-all > :first-child) {
     transition: none;
   }
 }

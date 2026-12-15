@@ -72,10 +72,17 @@ const About = () => {
             Academy of Engineering in Pune, and I build things to find out how they work.
           </p>
           <p>
-            So far that has meant <TransitionLink to="/projects/zkredential">credentials you can prove without showing</TransitionLink>,{' '}
-            <TransitionLink to="/projects/erc4337-kit">wallets that don’t ask for gas</TransitionLink>,{' '}
-            <TransitionLink to="/projects/zeroleak">exam papers that can’t be opened early</TransitionLink> and{' '}
-            <TransitionLink to="/projects/amchiscript">a programming language in Marathi and English</TransitionLink>.
+            My favourite is <TransitionLink to="/projects/polystudi">PolyStudi</TransitionLink>, where polytechnic
+            students share their notes and solved papers. I was one of them: I did my diploma in Solapur before moving to
+            Pune.
+          </p>
+          <p>
+            Since then I’ve built <TransitionLink to="/projects/socio3">a social network that runs on-chain</TransitionLink>,{' '}
+            <TransitionLink to="/projects/rovel">my own small Vercel</TransitionLink>,{' '}
+            <TransitionLink to="/projects/atharva-os">the Telegram assistant I plan my days with</TransitionLink> and{' '}
+            <TransitionLink to="/projects/erc4337-kit">a React package for wallets that don’t ask for gas</TransitionLink>.
+            What I learned about Web3 along the way became{' '}
+            <TransitionLink to="/projects/roadtochain">a free course</TransitionLink>.
           </p>
         </div>
       </div>

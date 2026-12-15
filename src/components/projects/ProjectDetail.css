@@ -2,12 +2,12 @@
 
 .pj {
   --ink: #0a0a0b;
-  --muted: #5a574f;
-  --accent: #d9381e;
+  --muted: #55555a;
+  --accent: #006b45;
   --gutter: 4vw;
   min-height: 100svh;
   overflow-x: clip;
-  background: #f7f6f2;
+  background: #fff;
   color: var(--ink);
 }
 
@@ -82,12 +82,12 @@
 
 .pj-link:hover {
   background: var(--ink);
-  color: #f4f1ea;
+  color: #fff;
 }
 
 .pj-link-solid {
   background: var(--ink);
-  color: #f4f1ea;
+  color: #fff;
 }
 
 .pj-link-solid:hover {
@@ -109,8 +109,8 @@
 
 .pj-sheet {
   padding: clamp(0.8rem, 1.2vw, 2rem);
-  background: #fffefb;
-  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.12), 0 4rem 8rem -4rem rgba(40, 32, 20, 0.45);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(10, 10, 11, 0.12), 0 4rem 8rem -4rem rgba(10, 10, 11, 0.45);
   transform-origin: 50% 0;
   will-change: transform;
 }
@@ -125,13 +125,13 @@
 .pj-sheet-code {
   padding: clamp(2.4rem, 4vw, 7rem);
   background: var(--ink);
-  color: #f4f1ea;
+  color: #fff;
 }
 
 .pj-file {
   margin-bottom: 2.4rem;
   font-size: 1.5rem;
-  color: rgba(244, 241, 234, 0.6);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .pj-sheet-code pre {
@@ -213,8 +213,8 @@
   gap: 4rem;
   min-height: 46rem;
   padding: 9rem var(--gutter);
-  background: var(--accent);
-  color: #fff;
+  background: var(--sheet);
+  color: var(--type);
 }
 
 .pj-next-link {
@@ -251,7 +251,7 @@
 }
 
 .pj-next :is(a):focus-visible {
-  outline-color: #fff;
+  outline-color: var(--type);
 }
 
 @media (max-width: 767px) {

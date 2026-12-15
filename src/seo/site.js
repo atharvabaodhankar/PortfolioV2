@@ -9,7 +9,7 @@ export const THEME_COLOR = '#0A0A0B';
 
 export const DEFAULT_TITLE = 'Atharva Baodhankar — Blockchain, Web3 & Cloud Engineer';
 export const DEFAULT_DESCRIPTION =
-  'Atharva Baodhankar is a blockchain, Web3 and AWS-certified cloud engineer from India building zero-knowledge credentials, ERC-4337 account abstraction and decentralized apps like ZKredential, erc4337-kit and Socio3.';
+  'Atharva Baodhankar is a blockchain, Web3 and AWS-certified cloud engineer from India and the maker of PolyStudi, Socio3, Rovel, erc4337-kit and RoadToChain.';
 
 export const DEFAULT_IMAGE = {
   url: `${SITE_URL}/og-image.png`,

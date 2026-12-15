@@ -4,7 +4,7 @@
   min-height: 100svh;
   padding: clamp(13rem, 20vh, 20rem) 4vw 16rem;
   overflow-x: clip;
-  background: #f7f6f2;
+  background: #fff;
   color: #0a0a0b;
 }
 
@@ -25,9 +25,9 @@
 .archive-filters button {
   padding: 1rem 0;
   font-size: 1.9rem;
-  color: #5a574f;
+  color: #55555a;
   cursor: pointer;
-  background: linear-gradient(#d9381e 0 0) 0 calc(100% - 0.6rem) / 0 2px no-repeat;
+  background: linear-gradient(#006b45 0 0) 0 calc(100% - 0.6rem) / 0 2px no-repeat;
   transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s;
 }
 
@@ -70,8 +70,8 @@
 .archive-print {
   overflow: hidden;
   padding: clamp(0.6rem, 0.8vw, 1.2rem);
-  background: #fffefb;
-  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.12), 0 3rem 5rem -3rem rgba(40, 32, 20, 0.4);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(10, 10, 11, 0.12), 0 3rem 5rem -3rem rgba(10, 10, 11, 0.4);
 }
 
 .archive-print img,
@@ -90,15 +90,10 @@
   display: grid;
   place-items: center;
   padding: 2rem;
-  background: #d9381e;
+  background: #0a0a0b;
   color: #fff;
   font-size: clamp(3.4rem, 5.4vw, 10rem);
   line-height: 1;
-}
-
-.archive-grid > :nth-child(even) .archive-plate {
-  background: #0a0a0b;
-  color: #f4f1ea;
 }
 
 .archive-item h2 {
@@ -112,7 +107,7 @@
   margin-top: 0.8rem;
   font-size: 1.8rem;
   line-height: 1.5;
-  color: #5a574f;
+  color: #55555a;
   text-wrap: pretty;
 }
 
@@ -127,7 +122,7 @@
 }
 
 .archive :is(a, button):focus-visible {
-  outline: 2px solid #d9381e;
+  outline: 2px solid #006b45;
   outline-offset: 5px;
 }
 

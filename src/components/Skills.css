@@ -3,7 +3,7 @@
 .craft {
   --ink: #0a0a0b;
   --paper: #fff;
-  --accent: #d9381e;
+  --accent: #006b45;
   --plate: clamp(200px, 25vw, 380px);
 }
 
@@ -127,8 +127,8 @@
   position: absolute;
   inset: -1px;
   border: 1.5px solid var(--accent);
-  background: radial-gradient(circle at 50% 50%, rgba(217, 56, 30, 0.12), rgba(217, 56, 30, 0.02) 70%);
-  box-shadow: 7px 7px 0 0 var(--accent), 0 0 60px rgba(217, 56, 30, 0.25);
+  background: rgba(0, 107, 69, 0.07);
+  box-shadow: 7px 7px 0 0 var(--accent);
   opacity: 0;
 }
 
@@ -185,8 +185,7 @@
   top: 50%;
   width: 3px;
   margin-left: -1.5px;
-  background: linear-gradient(to bottom, var(--accent), rgba(217, 56, 30, 0.35));
-  box-shadow: 0 0 18px rgba(217, 56, 30, 0.6);
+  background: var(--accent);
 }
 
 /* ---------- Layer index ---------- */

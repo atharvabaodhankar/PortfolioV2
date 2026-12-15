@@ -13,6 +13,7 @@ import useFontsReady from '../../hooks/useFontsReady';
 import { projectImage } from '../../lib/projectImage';
 import { useProjects } from '../../lib/projects';
 import { projectJsonLd } from '../../seo/site';
+import { projectColors } from '../../data/projectColors';
 import './ProjectDetail.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -25,6 +26,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const linkLabel = (url) => {
   if (url.includes('npmjs.com')) return 'View on npm';
+  if (url.includes('t.me')) return 'Open in Telegram';
   return 'Visit the site';
 };
 
@@ -195,7 +197,7 @@ function ProjectPage({ project, next }) {
         )}
 
         {/* Keeps its height while the list loads, so nothing jumps */}
-        <nav className="pj-next" aria-label="More projects">
+        <nav className="pj-next" aria-label="More projects" style={projectColors(next?.slug)}>
           {next && (
             <TransitionLink to={`/projects/${next.slug}`} className="pj-next-link">
               <span>Next project</span>

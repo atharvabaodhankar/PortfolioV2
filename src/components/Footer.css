@@ -9,7 +9,7 @@
   min-height: 100svh;
   overflow: hidden;
   background: #0a0a0b;
-  color: #f4f1ea;
+  color: #fff;
 }
 
 .footer-top {
@@ -27,7 +27,7 @@
   line-height: 1.15;
   letter-spacing: -0.015em;
   cursor: pointer;
-  background: linear-gradient(#d9381e 0 0) 0 100% / 0 2px no-repeat;
+  background: linear-gradient(#006b45 0 0) 0 100% / 0 2px no-repeat;
   transition: background-size 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -38,7 +38,7 @@
 
 .footer-contact p {
   margin-top: 1.2rem;
-  color: rgba(244, 241, 234, 0.62);
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .footer-nav {
@@ -58,11 +58,11 @@
 
 .footer-nav a:hover,
 .footer-base button:hover {
-  color: #ff6a4d;
+  color: #8cc9ab;
 }
 
 .footer :is(a, button):focus-visible {
-  outline: 2px solid #f4f1ea;
+  outline: 2px solid #fff;
   outline-offset: 5px;
 }
 

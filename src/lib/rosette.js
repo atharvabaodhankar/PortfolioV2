@@ -20,7 +20,7 @@ const numbersFrom = (text) => {
   };
 };
 
-/** Returns draw(ctx, { x, y, radius, turn, drawn }): `drawn` runs from 0 (nothing) to 1 (complete). */
+/** Returns draw(ctx, { x, y, radius, turn }). */
 export function createRosette(id) {
   const next = numbersFrom(id);
   const pick = (min, max) => min + Math.floor(next() * (max - min + 1));
@@ -48,25 +48,20 @@ export function createRosette(id) {
     })
   );
 
-  return (ctx, { x, y, radius, turn = 0, drawn = 1 }) => {
-    const last = Math.round(STEPS * Math.min(Math.max(drawn, 0), 1));
-    if (last < 1 || radius <= 0) return;
+  return (ctx, { x, y, radius, turn = 0 }) => {
     const cos = Math.cos(turn) * radius;
     const sin = Math.sin(turn) * radius;
     ctx.beginPath();
-    // Every line starts at its own angle, so a half-drawn rosette has no straight edge
-    curves.forEach((p, i) => {
-      const first = Math.round((i * 0.618 * STEPS) % STEPS);
-      for (let n = 0; n <= last; n++) {
-        const s = (first + n) % STEPS;
+    for (const p of curves) {
+      for (let s = 0; s <= STEPS; s++) {
         const px = p[s * 2];
         const py = p[s * 2 + 1];
         const X = x + px * cos - py * sin;
         const Y = y + px * sin + py * cos;
-        if (n) ctx.lineTo(X, Y);
+        if (s) ctx.lineTo(X, Y);
         else ctx.moveTo(X, Y);
       }
-    });
+    }
     ctx.stroke();
   };
 }

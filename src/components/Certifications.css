@@ -63,7 +63,7 @@
   display: block;
   width: 100%;
   cursor: none;
-  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.2), 0 5rem 9rem -4rem rgba(40, 32, 20, 0.6);
+  box-shadow: 0 1px 2px rgba(10, 10, 11, 0.2), 0 5rem 9rem -4rem rgba(10, 10, 11, 0.6);
 }
 
 /* Pointer positions must be read from the button itself */
@@ -82,7 +82,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #fffdf6;
+  background: #fff;
   clip-path: circle(var(--r) at var(--x) var(--y));
 }
 
@@ -113,7 +113,7 @@
   height: calc(var(--r) * 2);
   border-radius: 50%;
   transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%));
-  box-shadow: 0 0 0 1px rgba(255, 253, 246, 0.9), 0 0 5rem 1rem rgba(255, 244, 214, 0.4);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 5rem 1rem rgba(255, 255, 255, 0.4);
 }
 
 /* Taller than its row, so the opening rosette has no visible edge */
@@ -165,7 +165,7 @@
 }
 
 .proof-id > :last-child {
-  color: #a8270f;
+  color: #006b45;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
@@ -177,17 +177,17 @@
   margin-top: 2.4rem;
   padding: 0 2.6rem;
   background: #0a0a0b;
-  color: #f4f1ea;
+  color: #fff;
   font-size: 1.7rem;
   transition: background-color 0.25s;
 }
 
 .proof-verify:hover {
-  background: #d9381e;
+  background: #006b45;
 }
 
 .proofs :is(a, button):focus-visible {
-  outline: 2px solid #d9381e;
+  outline: 2px solid #006b45;
   outline-offset: 5px;
 }
 

@@ -273,7 +273,7 @@ const Navbar = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 3vw',
-          backgroundColor: pathname === '/' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(247, 246, 242, 0.92)',
+          backgroundColor: pathname === '/' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.9)',
           backdropFilter: 'blur(10px)',
           transition: 'transform 0.3s ease-in-out',
           transform: 'translate3d(0, 0, 0)'

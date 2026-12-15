@@ -46,7 +46,7 @@ const CERTS = [
   },
 ];
 
-const INK = '#d9381e';
+const INK = '#006b45';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 // Size a canvas to its box and hand back a context that draws in CSS pixels
@@ -73,7 +73,7 @@ function Proof({ cert, onOpen }) {
       const note = noteRef.current;
       const canvas = engravingRef.current;
       const rosette = createRosette(cert.credentialId);
-      const seal = { far: 1, drawn: 0 };
+      const seal = { far: 1, ink: 0 };
       const light = { x: 0, y: 0, r: 0 };
       let holding = false; // the pointer has the light
       let ctx;
@@ -83,7 +83,7 @@ function Proof({ cert, onOpen }) {
       const drawSeal = () => {
         ctx.clearRect(0, 0, box.width, box.height);
         const { far } = seal;
-        ctx.globalAlpha = 1 - far * 0.72;
+        ctx.globalAlpha = seal.ink * (1 - far * 0.8);
         ctx.lineWidth = 0.75 + far * 0.5;
         rosette(ctx, {
           x: box.sealX + (box.width / 2 - box.sealX) * far,
@@ -91,7 +91,6 @@ function Proof({ cert, onOpen }) {
           // Shrinking by a constant ratio feels like falling away, not like a slider
           radius: box.sealR * (box.farR / box.sealR) ** far,
           turn: far * 3.2,
-          drawn: seal.drawn,
         });
       };
 
@@ -150,7 +149,7 @@ function Proof({ cert, onOpen }) {
       note.addEventListener('pointerleave', onLeave);
 
       const still = window.matchMedia(REDUCED).matches;
-      if (still) Object.assign(seal, { far: 0, drawn: 1 });
+      if (still) Object.assign(seal, { far: 0, ink: 1 });
       measure();
       const resize = new ResizeObserver(measure);
       resize.observe(row);
@@ -163,7 +162,7 @@ function Proof({ cert, onOpen }) {
             scrollTrigger: { trigger: row, start: 'top 85%', end: 'center 52%', scrub: 0.7, invalidateOnRefresh: true },
             onUpdate: drawSeal,
           })
-          .to(seal, { drawn: 1, duration: 0.6 }, 0)
+          .to(seal, { ink: 1, duration: 0.3 }, 0)
           .to(seal, { far: 0, duration: 0.95, ease: 'power2.inOut' }, 0)
           .from(note, { y: 180, rotation: '+=9', duration: 0.95, ease: 'power2.out' }, 0)
           .to(note, { scale: 0.975, duration: 0.03 }, 0.94)

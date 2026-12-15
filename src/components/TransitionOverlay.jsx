@@ -8,7 +8,7 @@ const TransitionOverlay = () => {
     <div
       ref={overlayRef}
       aria-hidden="true"
-      className="transition-overlay fixed inset-0 w-full h-full bg-[#0A0A0B] text-[#F5F5F0] flex items-center justify-center pointer-events-none z-[9998] will-change-transform select-none"
+      className="transition-overlay fixed inset-0 w-full h-full bg-[#0A0A0B] text-[#fff] flex items-center justify-center pointer-events-none z-[9998] will-change-transform select-none"
       style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
     >
       {/* Subtle Noise Texture */}
@@ -23,7 +23,7 @@ const TransitionOverlay = () => {
       <div className="relative z-10 overflow-hidden px-6 text-center">
         <p
           ref={titleRef}
-          className="font-arsenica text-[clamp(2.5rem,7vw,6.5rem)] leading-none tracking-tight text-[#F5F5F0] will-change-transform"
+          className="font-arsenica text-[clamp(2.5rem,7vw,6.5rem)] leading-none tracking-tight text-[#fff] will-change-transform"
         >
           {destinationTitle}
         </p>

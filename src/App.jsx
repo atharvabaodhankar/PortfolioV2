@@ -115,7 +115,7 @@ function AppContent() {
         <div id="app-content">
           <SmoothScroll>
             <React.Suspense fallback={
-              <div className="min-h-screen bg-[#f7f6f2]" aria-busy="true" />
+              <div className="min-h-screen bg-[#fff]" aria-busy="true" />
             }>
               <Routes>
                 {/* Main Portfolio Route */}
