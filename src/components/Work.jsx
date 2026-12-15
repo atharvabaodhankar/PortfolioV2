@@ -6,7 +6,7 @@ import Magnetic from './Magnetic';
 import useFontsReady from '../hooks/useFontsReady';
 import { refreshInOrder } from '../lib/scrollOrder';
 import { EMAIL } from '../lib/contact';
-import workImg from '../assets/imgs/work.png';
+import workImg from '../assets/imgs/stamp.webp';
 import './Work.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -143,7 +143,7 @@ const Work = () => {
           rotation: 20,
           duration: 0.35,
           ease: 'power4.in',
-          scrollTrigger: { trigger: stageRef.current, start: 'top 35%', once: true },
+          scrollTrigger: { trigger: stageRef.current, start: 'top 35%' },
         });
       });
 

@@ -2,14 +2,14 @@ import { useState, useRef, useEffect } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { X } from 'lucide-react';
-import TransitionLink from './TransitionLink';
-import useImagePreloader from '../hooks/useImagePreloader';
+import { useLocation } from 'react-router-dom';
+import { useTransition } from '../context/TransitionContext';
 
 // Import assets
-import heroImg from '../assets/imgs/hero.png';
-import aboutImg from '../assets/imgs/work-full.png';
-import rejouiceImg from '../assets/sites/polystudi.png';
-import navImg from '../assets/imgs/hero-img.png'; // Backup/Default
+import heroImg from '../assets/imgs/menu-home.webp';
+import aboutImg from '../assets/imgs/menu-about.webp';
+import rejouiceImg from '../assets/imgs/menu-projects.webp';
+import navImg from '../assets/imgs/menu-contact.webp';
 
 const contentMap = {
   home: {
@@ -38,7 +38,13 @@ const contentMap = {
   }
 };
 
-const IMAGE_URLS = Object.values(contentMap).map(content => content.image);
+// Where each menu item goes; hashes are section ids on the home page
+const LINKS = {
+  home: '/',
+  about: '/#aboutme',
+  projects: '/projects',
+  contact: '/#work',
+};
 
 gsap.registerPlugin(useGSAP);
 
@@ -55,34 +61,21 @@ const Navbar = () => {
   const rightContentRef = useRef(null);
   const closeBtnRef = useRef(null);
 
-  // Preload all preview images once with a stable URL list
-  useImagePreloader(IMAGE_URLS);
-
-  // Add link preload tags to document head for critical images
-  useEffect(() => {
-    const preloadLinks = IMAGE_URLS.map(url => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'image';
-      link.href = url;
-      return link;
-    });
-
-    // Add to head
-    preloadLinks.forEach(link => document.head.appendChild(link));
-
-    // Cleanup
-    return () => {
-      preloadLinks.forEach(link => {
-        if (document.head.contains(link)) {
-          document.head.removeChild(link);
-        }
-      });
-    };
-  }, []);
+  const { pathname } = useLocation();
+  const { startTransition } = useTransition();
 
   const toggleNav = () => {
     setNavActive((prev) => !prev);
+  };
+
+  // Scroll when the section is on this page, otherwise play the page transition to it
+  const handleLinkClick = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    toggleNav();
+    const [path, id] = href.split('#');
+    if (path === pathname) window.lenis?.scrollTo(id ? `#${id}` : 0, { duration: 1.6 });
+    else startTransition(href);
   };
 
   useEffect(() => {
@@ -342,33 +335,18 @@ const Navbar = () => {
                     <span className="absolute -left-6 top-1 text-sm md:-left-8 md:top-2 md:text-lg text-white/40 font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform -translate-x-4 group-hover:translate-x-0 hidden md:block">
                         0{index + 1}
                     </span>
-                    {key === 'projects' || key === 'home' ? (
-                        <TransitionLink
-                            to={key === 'projects' ? '/projects' : '/'}
-                            className="text-[clamp(5rem,18vw,9rem)] md:text-[clamp(3rem,6vw,6rem)] font-arsenica block relative overflow-hidden leading-[1.1] mix-blend-difference"
-                            onClick={toggleNav}
-                        >
-                            <span className="block transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full group-hover:skew-y-2 active:-translate-y-full active:skew-y-2 text-white/90 font-arsenica">
-                                {key.charAt(0).toUpperCase() + key.slice(1)}
-                            </span>
-                            <span className="block absolute top-0 left-0 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-[110%] rotate-2 skew-y-6 group-hover:translate-y-0 group-hover:rotate-0 group-hover:skew-y-0 active:translate-y-0 active:rotate-0 active:skew-y-0 text-white font-arsenica">
-                                {key.charAt(0).toUpperCase() + key.slice(1)}
-                            </span>
-                        </TransitionLink>
-                    ) : (
-                        <a 
-                            href={`/${key === 'home' ? '#hero' : '#' + key}`} 
-                            className="text-[clamp(5rem,18vw,9rem)] md:text-[clamp(3rem,6vw,6rem)] font-arsenica block relative overflow-hidden leading-[1.1] mix-blend-difference"
-                            onClick={toggleNav}
-                        >
-                            <span className="block transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full group-hover:skew-y-2 active:-translate-y-full active:skew-y-2 text-white/90 font-arsenica">
-                                {key.charAt(0).toUpperCase() + key.slice(1)}
-                            </span>
-                            <span className="block absolute top-0 left-0 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-[110%] rotate-2 skew-y-6 group-hover:translate-y-0 group-hover:rotate-0 group-hover:skew-y-0 active:translate-y-0 active:rotate-0 active:skew-y-0 text-white font-arsenica">
-                                {key.charAt(0).toUpperCase() + key.slice(1)}
-                            </span>
-                        </a>
-                    )}
+                    <a
+                        href={LINKS[key]}
+                        className="text-[clamp(5rem,18vw,9rem)] md:text-[clamp(3rem,6vw,6rem)] font-arsenica block relative overflow-hidden leading-[1.1] mix-blend-difference"
+                        onClick={(e) => handleLinkClick(e, LINKS[key])}
+                    >
+                        <span className="block transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full group-hover:skew-y-2 active:-translate-y-full active:skew-y-2 text-white/90 font-arsenica">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}
+                        </span>
+                        <span className="block absolute top-0 left-0 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-[110%] rotate-2 skew-y-6 group-hover:translate-y-0 group-hover:rotate-0 group-hover:skew-y-0 active:translate-y-0 active:rotate-0 active:skew-y-0 text-white font-arsenica">
+                            {key.charAt(0).toUpperCase() + key.slice(1)}
+                        </span>
+                    </a>
                 </div>
               </div>
             ))}
@@ -393,7 +371,7 @@ const Navbar = () => {
                         key={key}
                         src={content.image}
                         alt={content.text}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${
                           activeLink === key

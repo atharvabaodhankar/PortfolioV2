@@ -181,7 +181,7 @@ export default function Certifications() {
           duration: 1,
           stagger: 0.08,
           ease: 'power4.out',
-          scrollTrigger: { trigger: section, start: 'top 75%', once: true },
+          scrollTrigger: { trigger: section, start: 'top 75%' },
         });
 
         // Starting pose: both cards far away, tumbling
@@ -268,13 +268,13 @@ export default function Certifications() {
           duration: 1,
           stagger: 0.08,
           ease: 'power4.out',
-          scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+          scrollTrigger: { trigger: section, start: 'top 80%' },
         });
         slots.forEach((slot, i) => {
           gsap.set(stamps[i], { scale: 2.4, rotation: -60, autoAlpha: 0 });
           gsap.set(scans[i], { yPercent: -120, autoAlpha: 0 });
           gsap
-            .timeline({ scrollTrigger: { trigger: slot, start: 'top 80%', once: true } })
+            .timeline({ scrollTrigger: { trigger: slot, start: 'top 80%' } })
             .from(slot, { y: 120, rotationX: 50, rotationZ: i ? 10 : -10, autoAlpha: 0, duration: 1, ease: 'power3.out' })
             .set(scans[i], { autoAlpha: 1 })
             .to(scans[i], { yPercent: 1100, duration: 1, ease: 'power1.inOut' })

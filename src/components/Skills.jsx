@@ -114,7 +114,7 @@ const Skills = () => {
           duration: 1,
           stagger: 0.06,
           ease: 'power4.out',
-          scrollTrigger: { trigger: section, start: 'top 75%', once: true },
+          scrollTrigger: { trigger: section, start: 'top 75%' },
         });
         gsap.from(plates, {
           y: 220,
@@ -122,7 +122,7 @@ const Skills = () => {
           duration: 1.1,
           stagger: 0.07,
           ease: 'power3.out',
-          scrollTrigger: { trigger: section, start: 'top 70%', once: true },
+          scrollTrigger: { trigger: section, start: 'top 70%' },
         });
 
         let current = 0;
@@ -225,7 +225,7 @@ const Skills = () => {
               duration: 0.8,
               stagger: 0.08,
               ease: 'power3.out',
-              scrollTrigger: { trigger: panel, start: 'top 85%', once: true },
+              scrollTrigger: { trigger: panel, start: 'top 85%' },
             })
           );
         }

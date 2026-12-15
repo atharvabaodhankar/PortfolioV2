@@ -16,6 +16,7 @@ const CASE_STUDY_LINKS = [
   ...Object.entries(CASE_STUDIES).map(([slug, s]) => ({ slug, title: s.title })),
 ];
 import { useTransition } from '../context/TransitionContext';
+import { projectImage } from '../lib/projectImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -468,7 +469,7 @@ const ProjectsArchive = () => {
                               {/* Maintain aspect ratio or let image dictate height */}
                               <img 
                                 loading="lazy"
-                                src={project.image_url} 
+                                {...projectImage(project.image_url, 1200)}
                                 alt={project.title}
                                 className="project-img w-full h-auto min-h-[300px] object-cover md:filter md:grayscale scale-100 transition-transform duration-700 ease-out"
                                 width="600"

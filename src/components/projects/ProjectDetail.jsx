@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { CASE_STUDIES } from '../../data/caseStudies';
 import { getSlug } from '../../lib/slug';
 import { dbProjectSeo, projectJsonLd } from '../../seo/site';
+import { projectImage } from '../../lib/projectImage';
 
 
 export default function ProjectDetail() {
@@ -158,7 +159,7 @@ function DatabaseProject({ lowerSlug }) {
             {project.image_url && (
               <div className="w-full aspect-video rounded-3xl overflow-hidden border border-white/5 shadow-2xl">
                 <img 
-                  src={project.image_url} 
+                  {...projectImage(project.image_url, 1400)}
                   alt={project.title} 
                   className="w-full h-full object-cover"
                 />

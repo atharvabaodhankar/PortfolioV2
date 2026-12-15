@@ -6,6 +6,7 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 import { ArrowUpRight, AlertCircle, RefreshCw } from 'lucide-react';
 import TransitionLink from './TransitionLink';
 import { getSlug } from '../lib/slug';
+import { projectImage } from '../lib/projectImage';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -54,7 +55,7 @@ export default function Projects() {
         data.forEach((p) => {
           if (p.image_url) {
             const img = new Image();
-            img.src = p.image_url;
+            img.src = projectImage(p.image_url, 1000).src;
           }
         });
       } else {
@@ -319,7 +320,6 @@ export default function Projects() {
               scrollTrigger: {
                 trigger: divider,
                 start: 'top 92%',
-                once: true,
                 invalidateOnRefresh: true,
               },
             }
@@ -337,7 +337,6 @@ export default function Projects() {
             scrollTrigger: {
               trigger: containerRef.current,
               start: 'top 82%',
-              once: true,
               invalidateOnRefresh: true,
             },
           }
@@ -353,7 +352,6 @@ export default function Projects() {
             scrollTrigger: {
               trigger: row,
               start: 'top 88%',
-              once: true,
               invalidateOnRefresh: true,
             },
           });
@@ -428,7 +426,6 @@ export default function Projects() {
               scrollTrigger: {
                 trigger: img,
                 start: 'top 85%',
-                once: true,
               },
             }
           );
@@ -597,7 +594,7 @@ export default function Projects() {
                     {/* Inline Media (Touch & non-fine pointer only) */}
                     <div className="project-inline-media mt-8 overflow-hidden bg-[#1A1A1A]/5 aspect-[16/9] w-full">
                       <img
-                        src={project.image_url}
+                        {...projectImage(project.image_url, 1000)}
                         alt=""
                         width="800"
                         height="450"
@@ -678,7 +675,7 @@ export default function Projects() {
                   ref={(el) => {
                     imgRefs.current[index] = el;
                   }}
-                  src={project.image_url}
+                  {...projectImage(project.image_url, 1000)}
                   alt=""
                   width="440"
                   height="280"

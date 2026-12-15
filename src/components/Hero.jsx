@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useLoader } from '../context/LoaderContext';
 import useParallaxTilt from '../hooks/useParallaxTilt';
-import heroImg from '../assets/imgs/hero-img-2.jpeg';
+import heroImg from '../assets/imgs/hero.webp';
 
 gsap.registerPlugin(useGSAP);
 
