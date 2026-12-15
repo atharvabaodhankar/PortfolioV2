@@ -2,162 +2,149 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import ScrambleTextPlugin from 'gsap/ScrambleTextPlugin';
-import { ArrowUpRight } from 'lucide-react';
 import Magnetic from './Magnetic';
 import useFontsReady from '../hooks/useFontsReady';
 import { refreshInOrder } from '../lib/scrollOrder';
+import { EMAIL } from '../lib/contact';
 import workImg from '../assets/imgs/work.png';
 import './Work.css';
 
-gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin, useGSAP);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /*
- * Contact — "Open a channel".
- * Kinetic type: three oversized lines slide against each other on scroll while the portrait,
- * set inside the first line, widens. Below, a dark composer drafts a real email (intent, subject,
- * message) styled like signing a transaction, and the address itself closes the page.
- * Nothing pins here, so it can never fight the pinned sections above.
+ * Contact — "A letter".
+ * The headline slides past on scroll, then a sheet of paper lands. The visitor fills in the blanks,
+ * presses the wax seal, and the sheet folds in three, gets sealed and flies off while their mail app
+ * opens with the same letter typed out. Nothing pins here, so it never fights the sections above.
  */
 
 const INTENTS = [
-  { id: 'product', label: 'Build a product', subject: 'Product build — inquiry from portfolio' },
-  { id: 'web3', label: 'Web3 & ZK systems', subject: 'Web3 / ZK architecture inquiry' },
-  { id: 'cloud', label: 'Cloud & infra', subject: 'Cloud infrastructure inquiry' },
-  { id: 'hello', label: 'Just say hello', subject: 'Hello from your portfolio' },
+  { id: 'product', phrase: 'build a product', subject: 'Let’s build a product' },
+  { id: 'web3', phrase: 'talk Web3 and ZK', subject: 'Let’s talk Web3 and ZK' },
+  { id: 'cloud', phrase: 'sort out our cloud', subject: 'Help with our cloud' },
+  { id: 'hello', phrase: 'just say hello', subject: 'Hello' },
 ];
 
-const EMAIL = 'baodhankaratharva@gmail.com';
-const SOCIALS = [
-  { label: 'GitHub', handle: '@atharvabaodhankar', href: 'https://github.com/atharvabaodhankar' },
-  { label: 'LinkedIn', handle: 'in/atharva-baodhankar', href: 'https://www.linkedin.com/in/atharva-baodhankar' },
-];
+const SEAL_PATH =
+  'M50 3c9-2 15 5 23 8s15 7 18 15 2 15 5 23-1 16-6 23-8 14-16 18-15 6-24 6-17 0-24-5-15-9-19-17S1 58 3 49s3-17 8-24S22 13 30 9 41 5 50 3Z';
 
-const formatIST = () =>
-  new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(new Date());
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const randomHex = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+const istStamp = () => {
+  const now = new Date();
+  const fmt = (options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', ...options }).format(now);
+  return {
+    date: fmt({ day: '2-digit', month: 'short', year: 'numeric' }),
+    time: fmt({ hour: '2-digit', minute: '2-digit', hour12: false }),
+  };
+};
+
+// Three stacked strips that look like the sheet and fold over one another
+const buildFold = (sheet) => {
+  const { offsetWidth: w, offsetHeight: h } = sheet;
+  const fold = document.createElement('div');
+  fold.className = 'letter-fold';
+  fold.setAttribute('aria-hidden', 'true');
+  fold.inert = true;
+
+  const strips = [0, 1, 2].map((i) => {
+    const strip = document.createElement('div');
+    strip.className = 'letter-strip';
+    strip.style.top = `${(i * h) / 3}px`;
+    strip.style.height = `${h / 3}px`;
+
+    const copy = sheet.cloneNode(true);
+    const typed = sheet.querySelectorAll('input, textarea');
+    copy.querySelectorAll('input, textarea').forEach((el, n) => {
+      el.value = typed[n].value;
+    });
+    copy.removeAttribute('style');
+    Object.assign(copy.style, {
+      position: 'absolute',
+      top: `${(-i * h) / 3}px`,
+      left: 0,
+      width: `${w}px`,
+      height: `${h}px`,
+    });
+
+    const face = document.createElement('div');
+    face.className = 'letter-face';
+    face.append(copy);
+    const back = document.createElement('div');
+    back.className = 'letter-face letter-back';
+    strip.append(face, back);
+    fold.append(strip);
+    return strip;
+  });
+
+  const address = document.createElement('p');
+  address.className = 'letter-address font-arsenica';
+  address.textContent = 'Atharva';
+  const seal = document.createElement('div');
+  seal.className = 'letter-sealed';
+  seal.append(sheet.querySelector('.letter-seal svg').cloneNode(true));
+  strips[0].lastChild.append(address, seal);
+  return { fold, strips, seal };
+};
 
 const Work = () => {
   const sectionRef = useRef(null);
-  const tooltipRef = useRef(null);
-  const draftRef = useRef(null);
+  const stageRef = useRef(null);
+  const sheetRef = useRef(null);
+  const phraseRef = useRef(null);
+  const stopFlight = useRef(null);
   const fontsReady = useFontsReady();
 
   const [intent, setIntent] = useState(INTENTS[0]);
+  const [name, setName] = useState('');
   const [message, setMessage] = useState('');
-  const [istTime, setIstTime] = useState(formatIST);
-  const [emailCopied, setEmailCopied] = useState(false);
-  const [emailHovered, setEmailHovered] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [stamp, setStamp] = useState(istStamp);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent
 
   useEffect(() => {
-    const id = setInterval(() => setIstTime(formatIST()), 1000);
+    const id = setInterval(() => setStamp(istStamp()), 15000);
     return () => clearInterval(id);
   }, []);
 
-  const mailtoHref = `mailto:${EMAIL}?subject=${encodeURIComponent(intent.subject)}${
-    message.trim() ? `&body=${encodeURIComponent(message.trim())}` : ''
-  }`;
+  useEffect(() => () => stopFlight.current?.(), []);
 
   useGSAP(
     () => {
       if (!fontsReady) return undefined;
-      const section = sectionRef.current;
-      const q = gsap.utils.selector(section);
+      const q = gsap.utils.selector(sectionRef.current);
       const mm = gsap.matchMedia();
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Kinetic lines drift against each other across the whole headline's time on screen
-        const lines = q('.work-line');
-        const drift = [-1, 1, -1];
-        lines.forEach((line, i) => {
+        const headline = q('.work-headline')[0];
+        // Each line crosses at its own pace; they line up as the headline reaches mid-screen
+        [-14, 18, -9].forEach((from, i) => {
           gsap.fromTo(
-            line,
-            { xPercent: drift[i] * -6 },
+            q('.work-line')[i],
+            { xPercent: from },
             {
-              xPercent: drift[i] * 6,
+              xPercent: 0,
               ease: 'none',
-              scrollTrigger: { trigger: q('.work-kinetic')[0], start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+              scrollTrigger: { trigger: headline, start: 'top bottom', end: 'center 52%', scrub: 0.8 },
             }
           );
         });
 
-        // Portrait opens up inside the type
-        gsap.fromTo(
-          q('.work-pill'),
-          { '--pill-w': '1.1em' },
-          {
-            '--pill-w': '2.5em',
-            ease: 'none',
-            scrollTrigger: { trigger: q('.work-kinetic')[0], start: 'top 85%', end: 'center 35%', scrub: 0.6 },
-          }
-        );
-        gsap.fromTo(
-          q('.work-pill img'),
-          { scale: 1.5 },
-          {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: q('.work-kinetic')[0], start: 'top 85%', end: 'center 35%', scrub: 0.6 },
-          }
-        );
-
-        // Line words rise in once
-        gsap.from(q('.work-line-inner'), {
-          yPercent: 105,
-          duration: 1.2,
-          stagger: 0.1,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: q('.work-kinetic')[0], start: 'top 80%', once: true },
+        // The sheet drops in like paper landing on a desk
+        gsap.from(sheetRef.current, {
+          y: () => window.innerHeight * 0.3,
+          rotation: 9,
+          rotationX: -38,
+          ease: 'none',
+          scrollTrigger: { trigger: stageRef.current, start: 'top bottom', end: 'top 35%', scrub: 0.8 },
         });
-
-        // Composer and side column assemble
-        gsap.from(q('.work-composer'), {
-          y: 80,
-          rotationX: 12,
-          transformPerspective: 1400,
-          transformOrigin: '50% 100%',
+        gsap.from(q('.letter-postmark'), {
+          scale: 1.7,
           autoAlpha: 0,
-          duration: 1.2,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: q('.work-console')[0], start: 'top 80%', once: true },
+          rotation: 20,
+          duration: 0.35,
+          ease: 'power4.in',
+          scrollTrigger: { trigger: stageRef.current, start: 'top 35%', once: true },
         });
-        gsap.from(q('.work-field'), {
-          y: 18,
-          autoAlpha: 0,
-          duration: 0.7,
-          stagger: 0.07,
-          ease: 'power3.out',
-          delay: 0.25,
-          scrollTrigger: { trigger: q('.work-console')[0], start: 'top 80%', once: true },
-        });
-        gsap.from(q('.work-side > *'), {
-          y: 30,
-          autoAlpha: 0,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: q('.work-console')[0], start: 'top 80%', once: true },
-        });
-
-        // The address wipes in letter by letter as it scrolls up
-        gsap.fromTo(
-          q('.work-email-char'),
-          { yPercent: 100 },
-          {
-            yPercent: 0,
-            ease: 'power2.out',
-            stagger: 0.02,
-            scrollTrigger: { trigger: q('.work-email')[0], start: 'top 95%', end: 'top 60%', scrub: 0.5 },
-          }
-        );
       });
 
       refreshInOrder();
@@ -167,231 +154,190 @@ const Work = () => {
   );
 
   const pickIntent = (next) => {
+    if (next.id === intent.id) return;
     setIntent(next);
-    if (draftRef.current) {
-      gsap.to(draftRef.current, {
-        scrambleText: { text: next.subject, chars: 'lowerCase', speed: 0.8 },
-        duration: 0.6,
-        ease: 'none',
-      });
-    }
+    if (reducedMotion()) return;
+    gsap.fromTo(
+      phraseRef.current,
+      { yPercent: 100 },
+      { yPercent: 0, duration: 0.5, ease: 'power4.out', overwrite: true }
+    );
+  };
+
+  const openMail = () => {
+    const who = name.trim();
+    const body = [
+      'Dear Atharva,',
+      `${who ? `My name is ${who} and ` : ''}I’d like to ${intent.phrase}.`,
+      message.trim(),
+      who,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(intent.subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const handleSend = (e) => {
     e.preventDefault();
-    if (sending) return;
-    setSending(true);
-    const hashEl = sectionRef.current?.querySelector('.work-hash');
-    const done = () => {
-      window.location.href = mailtoHref;
-      setTimeout(() => setSending(false), 1600);
-    };
-    if (!hashEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      done();
+    if (status === 'sending') return;
+    if (reducedMotion()) {
+      openMail();
+      setStatus('sent');
       return;
     }
-    gsap.to(hashEl, {
-      scrambleText: { text: `0x${randomHex(40)}`, chars: '0123456789abcdef', speed: 1 },
-      duration: 0.7,
-      ease: 'none',
-      onComplete: done,
+
+    setStatus('sending');
+    const sheet = sheetRef.current;
+    const { fold, strips, seal } = buildFold(sheet);
+    stageRef.current.append(fold);
+    gsap.set(sheet, { opacity: 0 });
+    gsap.set(strips[0], { transformOrigin: '50% 100%' });
+    gsap.set(strips[2], { transformOrigin: '50% 0%' });
+    gsap.set(seal, { scale: 2.4, autoAlpha: 0 });
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        fold.remove();
+        setStatus('sent');
+        gsap.to(sheet, { opacity: 1, duration: 0.6, ease: 'power2.out' });
+      },
     });
-  };
+    tl.to(strips[2], { rotationX: 179, z: 1, duration: 0.6, ease: 'power2.inOut' })
+      .to(strips[0], { rotationX: -179, z: 3, duration: 0.6, ease: 'power2.inOut' }, '-=0.2')
+      .to(seal, { scale: 1, autoAlpha: 1, duration: 0.22, ease: 'power4.in' }, '+=0.05')
+      .to(fold, { scale: 0.96, duration: 0.07, yoyo: true, repeat: 1 })
+      .to(fold, { scale: 0.62, rotation: -10, y: 40, duration: 0.45, ease: 'power2.inOut' }, '+=0.12')
+      .to(fold, {
+        x: () => window.innerWidth,
+        y: () => -window.innerHeight * 0.75,
+        rotation: 24,
+        rotationY: 35,
+        scale: 0.4,
+        duration: 0.75,
+        ease: 'power3.in',
+      })
+      .call(openMail);
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2200);
-    } catch {
-      window.location.href = mailtoHref;
-    }
-  };
-
-  const moveTooltip = (e) => {
-    if (!tooltipRef.current) return;
-    gsap.to(tooltipRef.current, { x: e.clientX + 16, y: e.clientY - 40, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+    stopFlight.current = () => {
+      tl.kill();
+      fold.remove();
+    };
   };
 
   return (
-    <section id="work" ref={sectionRef} className="work relative bg-[#F7F6F2] text-[#0A0A0B] overflow-x-clip" aria-labelledby="work-title">
-      {/* ---------- Kinetic headline ---------- */}
-      <div className="work-kinetic" aria-hidden="true">
-        <div className="work-line">
-          <span className="work-line-mask">
-            <span className="work-line-inner font-arsenica">
-              Let’s build
-              <span className="work-pill">
-                <img src={workImg} alt="" loading="lazy" />
-              </span>
-            </span>
-          </span>
-        </div>
-        <div className="work-line">
-          <span className="work-line-mask">
-            <span className="work-line-inner work-line-italic">something</span>
-          </span>
-        </div>
-        <div className="work-line">
-          <span className="work-line-mask">
-            <span className="work-line-inner font-arsenica">
-              unbreakable<span className="work-dot">.</span>
-            </span>
-          </span>
-        </div>
-      </div>
-      <h2 id="work-title" className="sr-only">
-        Contact: let’s build something unbreakable
+    <section id="work" ref={sectionRef} className="work" aria-labelledby="work-title">
+      <h2 id="work-title" className="work-headline" aria-label="Let’s build something unbreakable">
+        <span className="work-line font-arsenica">Let’s build</span>
+        <span className="work-line work-line-italic">something</span>
+        <span className="work-line font-arsenica">
+          unbreakable<span className="work-dot">.</span>
+        </span>
       </h2>
 
-      {/* ---------- Console ---------- */}
-      <div className="work-console max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16">
-        <aside className="work-side">
-          <p className="work-status">
-            <span className="work-pulse" />
-            Available for work
-          </p>
-          <p className="work-side-lead">
-            Smart contracts, zero-knowledge credentials, account abstraction and the cloud that runs them. Tell me what
-            you’re building.
-          </p>
-
-          <dl className="work-facts">
-            <div>
-              <dt>Local time</dt>
-              <dd className="tabular-nums">{istTime} IST</dd>
+      <div ref={stageRef} className="letter-stage">
+        <form ref={sheetRef} className="letter" onSubmit={handleSend} aria-label="Write me an email">
+          <div className="letter-stamps" aria-hidden="true">
+            <svg className="letter-postmark" viewBox="0 0 200 120">
+              <defs>
+                <path id="postmark-arc" d="M18 60a42 42 0 1 1 84 0a42 42 0 1 1 -84 0" />
+              </defs>
+              <g fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="60" cy="60" r="56" />
+                <circle cx="60" cy="60" r="35" />
+                {[36, 52, 68, 84].map((y) => (
+                  <path key={y} d={`M114 ${y}q10 -9 21 0t21 0t21 0t21 0`} />
+                ))}
+              </g>
+              <g fill="currentColor">
+                <text className="letter-postmark-arc">
+                  <textPath href="#postmark-arc" textLength="255">
+                    Solapur, India · Solapur, India ·
+                  </textPath>
+                </text>
+                <text x="60" y="58" textAnchor="middle" className="letter-postmark-date">
+                  {stamp.date}
+                </text>
+                <text x="60" y="73" textAnchor="middle" className="letter-postmark-date">
+                  {stamp.time} IST
+                </text>
+              </g>
+            </svg>
+            <div className="letter-stamp">
+              <img src={workImg} alt="" loading="lazy" />
             </div>
-            <div>
-              <dt>Based in</dt>
-              <dd>Solapur, India</dd>
-            </div>
-          </dl>
+          </div>
 
-          <ul className="work-socials">
-            {SOCIALS.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="work-social">
-                  <span className="work-social-label font-arsenica">{s.label}</span>
-                  <span className="work-social-handle">{s.handle}</span>
-                  <ArrowUpRight className="work-social-arrow" />
-                </a>
-              </li>
+          <div className="letter-text font-arsenica">
+            <p>Dear Atharva,</p>
+            <p>
+              my name is{' '}
+              <input
+                type="text"
+                className="letter-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="your name"
+                aria-label="Your name"
+                autoComplete="name"
+                maxLength={40}
+                size={Math.max(9, name.length)}
+              />{' '}
+              and I’d like to{' '}
+              <span className="letter-phrase">
+                <span ref={phraseRef}>{intent.phrase}.</span>
+              </span>
+            </p>
+          </div>
+
+          <div className="letter-intents" role="group" aria-label="What is this about?">
+            {INTENTS.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                aria-pressed={intent.id === it.id}
+                className="letter-intent"
+                onClick={() => pickIntent(it)}
+              >
+                {it.phrase}
+              </button>
             ))}
-          </ul>
-        </aside>
-
-        <form className="work-composer" onSubmit={handleSend} aria-label="Write me an email">
-          <header className="work-composer-top">
-            <span className="work-composer-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>new transaction · email</span>
-            <span className="work-composer-net">
-              <span className="work-pulse" /> network: inbox
-            </span>
-          </header>
-
-          <div className="work-field">
-            <span className="work-label">to</span>
-            <span className="work-value">{EMAIL}</span>
           </div>
 
-          <fieldset className="work-field work-field-intents">
-            <legend className="work-label">intent</legend>
-            <div className="work-intents">
-              {INTENTS.map((it, i) => (
-                <button
-                  key={it.id}
-                  type="button"
-                  aria-pressed={intent.id === it.id}
-                  className={`work-intent ${intent.id === it.id ? 'is-active' : ''}`}
-                  onClick={() => pickIntent(it)}
-                >
-                  <span>{String(i + 1).padStart(2, '0')}</span>
-                  {it.label}
-                </button>
-              ))}
+          <textarea
+            rows={4}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="What are you building? Stack, timeline, anything useful."
+            aria-label="Your message"
+            className="letter-message"
+          />
+
+          <div className="letter-foot">
+            <div>
+              <p>Yours,</p>
+              <p className="letter-signature">{name.trim() || ' '}</p>
             </div>
-          </fieldset>
-
-          <div className="work-field">
-            <span className="work-label">subject</span>
-            <span className="work-value" ref={draftRef}>
-              {intent.subject}
-            </span>
-          </div>
-
-          <label className="work-field work-field-msg">
-            <span className="work-label">data</span>
-            <textarea
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="What are you building? Stack, timeline, anything useful…"
-              className="work-textarea"
-              data-cursor="text"
-            />
-          </label>
-
-          <footer className="work-field work-composer-foot">
-            <div className="work-meta">
-              <span>
-                fee <b>0</b>
-              </span>
-              <span>
-                tx <b className="work-hash">{sending ? '0x…' : 'unsigned'}</b>
-              </span>
-            </div>
-            <Magnetic strength={0.25}>
-              <button type="submit" className="work-send">
-                <span>{sending ? 'Opening mail…' : 'Sign & send'}</span>
-                <ArrowUpRight className="w-5 h-5" />
+            <Magnetic strength={0.3}>
+              <button type="submit" className="letter-seal" disabled={status === 'sending'}>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <path className="seal-wax" d={SEAL_PATH} />
+                  <circle className="seal-ring" cx="50" cy="50" r="34" />
+                  <text x="50" y="57" textAnchor="middle">
+                    Send
+                  </text>
+                </svg>
+                <span className="sr-only">Send the letter</span>
               </button>
             </Magnetic>
-          </footer>
+          </div>
         </form>
       </div>
 
-      {/* ---------- The address ---------- */}
-      <div className="work-email-wrap max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16">
-        <p className="work-email-hint">Or copy it straight · click the address</p>
-        <button
-          type="button"
-          className="work-email font-arsenica"
-          onClick={handleCopyEmail}
-          onMouseEnter={() => setEmailHovered(true)}
-          onMouseLeave={() => setEmailHovered(false)}
-          onMouseMove={moveTooltip}
-          data-cursor-hide="true"
-          aria-label={`Copy email address ${EMAIL}`}
-        >
-          <span aria-hidden="true" className="work-email-row">
-            {EMAIL.split('').map((ch, i) => (
-              <span key={i} className="work-email-cell">
-                <span className="work-email-char" style={{ transitionDelay: `${i * 12}ms` }}>
-                  <span className="work-email-a">{ch}</span>
-                  <span className="work-email-b">
-                    {ch}
-                  </span>
-                </span>
-              </span>
-            ))}
-          </span>
-        </button>
-        <span className="sr-only" aria-live="polite">
-          {emailCopied ? 'Email copied' : ''}
-        </span>
-      </div>
-
-      <div
-        ref={tooltipRef}
-        aria-hidden="true"
-        className={`work-tooltip ${emailHovered || emailCopied ? 'is-on' : ''} ${emailCopied ? 'is-done' : ''}`}
-      >
-        {emailCopied ? 'Copied ✓' : 'Copy email'}
-      </div>
+      <p className="work-status" role="status">
+        {status === 'sent'
+          ? `Your mail app should be open with the letter in it. If it isn’t, write to ${EMAIL}.`
+          : 'The seal opens your mail app with this letter typed out, ready to send.'}
+      </p>
     </section>
   );
 };

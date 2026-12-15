@@ -1,107 +1,113 @@
-import React, { useEffect, useRef, useState } from 'react';
-import TransitionLink from './TransitionLink';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import Magnetic from './Magnetic';
+import TransitionLink from './TransitionLink';
+import { EMAIL, SOCIALS } from '../lib/contact';
+import './Footer.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const EMAIL = 'baodhankaratharva@gmail.com';
+/*
+ * Footer — the name from the hero, edge to edge, in letters that stretch.
+ * They grow out of the bottom edge as the footer arrives, then rise towards the cursor.
+ * Two nested spans per letter keep the scroll growth and the cursor stretch from colliding.
+ */
+
+const NAME = 'ATHARVA';
+const REST_HEIGHT = 1.5; // the letters stand taller than drawn
+const MAX_STRETCH = 0.6; // extra height for the letter right under the cursor
 
 const formatIST = () =>
-  new Intl.DateTimeFormat('en-IN', {
+  new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
     hour12: false,
   }).format(new Date());
 
+const SECTIONS = [
+  { label: 'About', id: 'aboutme' },
+  { label: 'Education', id: 'education' },
+  { label: 'Contact', id: 'work' },
+];
+
+const scrollToTarget = (target) => {
+  if (window.lenis) window.lenis.scrollTo(target, { duration: 1.6 });
+  else if (target === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+  else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+};
+
 const Footer = () => {
-  const containerRef = useRef(null);
   const footerRef = useRef(null);
-  const emailRef = useRef(null);
-  const [istTime, setIstTime] = useState(formatIST);
+  const [time, setTime] = useState(formatIST);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setIstTime(formatIST()), 1000);
+    const id = setInterval(() => setTime(formatIST()), 5000);
     return () => clearInterval(id);
   }, []);
 
   useGSAP(
     () => {
-      gsap.set(containerRef.current, { yPercent: -50 });
+      const footer = footerRef.current;
+      const q = gsap.utils.selector(footer);
+      const mm = gsap.matchMedia();
 
-      const uncover = gsap.timeline({
-        scrollTrigger: {
-          trigger: footerRef.current,
-          start: 'top bottom',
-          end: 'bottom bottom',
-          scrub: true,
-        },
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          q('.footer-grow'),
+          { scaleY: 0.04 },
+          {
+            scaleY: REST_HEIGHT,
+            ease: 'power2.out',
+            stagger: { each: 0.09, from: 'center' },
+            scrollTrigger: { trigger: footer, start: 'top 75%', end: 'bottom bottom', scrub: 0.6 },
+          }
+        );
+
+        const letters = q('.footer-letter');
+        const stretch = letters.map((el) => gsap.quickTo(el, 'scaleY', { duration: 0.7, ease: 'power3.out' }));
+        let centers = [];
+        const measure = () => {
+          centers = letters.map((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left + r.width / 2;
+          });
+        };
+        const onMove = (e) => {
+          if (e.pointerType !== 'mouse') return;
+          if (!centers.length) measure();
+          const rect = footer.getBoundingClientRect();
+          // Calmer near the links at the top, full stretch over the name
+          const near = gsap.utils.clamp(0, 1, (e.clientY - rect.top) / (rect.height * 0.55));
+          const reach = window.innerWidth * 0.2;
+          centers.forEach((c, i) => {
+            const d = (e.clientX - c) / reach;
+            stretch[i](1 + MAX_STRETCH * near * near * Math.exp(-d * d));
+          });
+        };
+        const rest = () => stretch.forEach((to) => to(1));
+        const invalidate = () => {
+          centers = [];
+        };
+
+        footer.addEventListener('pointermove', onMove, { passive: true });
+        footer.addEventListener('pointerleave', rest);
+        window.addEventListener('resize', invalidate);
+        return () => {
+          footer.removeEventListener('pointermove', onMove);
+          footer.removeEventListener('pointerleave', rest);
+          window.removeEventListener('resize', invalidate);
+        };
       });
 
-      uncover.to(containerRef.current, {
-        yPercent: 0,
-        ease: 'none',
-      });
-
-      const isMobile = window.matchMedia('(max-width: 768px)').matches;
-
-      gsap.from('.footer-row', {
-        opacity: 0,
-        y: isMobile ? 20 : 30,
-        stagger: 0.1,
-        duration: 1,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: footerRef.current,
-          start: 'top 75%',
-        },
-      });
+      return () => mm.revert();
     },
     { scope: footerRef }
   );
 
-  const handleEmailEnter = () => {
-    if (!emailRef.current) return;
-    gsap.to(emailRef.current.querySelectorAll('.f-char-top'), {
-      yPercent: -105,
-      duration: 0.36,
-      stagger: 0.012,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
-    gsap.to(emailRef.current.querySelectorAll('.f-char-bot'), {
-      yPercent: 0,
-      duration: 0.36,
-      stagger: 0.012,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
-  };
-
-  const handleEmailLeave = () => {
-    if (!emailRef.current) return;
-    gsap.to(emailRef.current.querySelectorAll('.f-char-top'), {
-      yPercent: 0,
-      duration: 0.32,
-      stagger: 0.01,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
-    gsap.to(emailRef.current.querySelectorAll('.f-char-bot'), {
-      yPercent: 105,
-      duration: 0.32,
-      stagger: 0.01,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
-  };
-
-  const handleCopyEmail = async () => {
+  const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
       setCopied(true);
@@ -111,134 +117,66 @@ const Footer = () => {
     }
   };
 
-  const handleBackToTop = () => {
-    if (window.lenis) {
-      window.lenis.scrollTo(0, { duration: 1.4 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
   return (
-    <footer
-      ref={footerRef}
-      className="footer relative bg-[#0b0b0b] text-[#f5f5f5] overflow-hidden w-full z-10"
-      style={{ minHeight: '100vh' }}
-    >
-      <div
-        ref={containerRef}
-        className="footer-container min-h-screen w-full flex flex-col justify-between px-4 py-8 sm:px-6 sm:py-12 md:px-[5vw] md:py-[6vw]"
-      >
-        {/* Row 1: Identity + Magnetic Back to Top */}
-        <div className="footer-row footer-top flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-          <div>
-            <h2
-              data-cursor="text"
-              className="footer-h1 font-arsenica text-[2.5rem] xs:text-[3rem] sm:text-[3.5rem] md:text-[clamp(2.5rem,5vw,5rem)] leading-none md:leading-tight font-light bg-gradient-to-b from-white to-white/60 bg-clip-text text-transparent"
-            >
-              Atharva Baodhankar
-            </h2>
-            <p className="text-white/60 text-base sm:text-lg md:text-xl font-light tracking-wide mt-2">
-              Blockchain • Web3 • Cloud
-            </p>
-            <p className="text-white/40 text-sm sm:text-base font-light tracking-wider mt-3 max-w-md leading-relaxed">
-              Designing systems that feel simple.
-            </p>
-          </div>
-
-          <Magnetic strength={0.35}>
-            <button
-              type="button"
-              onClick={handleBackToTop}
-              className="self-start px-5 py-2.5 border border-white/20 rounded-full text-xs font-mono uppercase tracking-[0.2em] text-white/80 hover:bg-white hover:text-[#0b0b0b] hover:border-white transition-colors duration-300 cursor-pointer"
-            >
-              Back to top ↑
-            </button>
-          </Magnetic>
+    <footer ref={footerRef} className="footer">
+      <div className="footer-top">
+        <div className="footer-contact">
+          <button
+            type="button"
+            className="footer-email font-arsenica"
+            onClick={copyEmail}
+            aria-label={`Copy email address ${EMAIL}`}
+          >
+            {EMAIL}
+          </button>
+          <p role="status">{copied ? 'Copied to your clipboard.' : 'Click the address to copy it.'}</p>
         </div>
 
-        {/* Row 2: Giant Email Line + Navigation Links */}
-        <div className="footer-row footer-center my-8 md:my-0 flex-1 flex flex-col justify-center gap-10">
-          <nav className="footer-links flex flex-col items-start md:items-end text-left md:text-right gap-2 w-full">
-            {['Projects', 'About', 'Contact'].map((item) => {
-              const isProjects = item === 'Projects';
-              const Component = isProjects ? TransitionLink : 'a';
-              const linkProps = isProjects
-                ? { to: '/projects' }
-                : { href: `#${item === 'Contact' ? 'work' : item.toLowerCase()}` };
+        <nav className="footer-nav" aria-label="Footer">
+          <ul>
+            <li>
+              <TransitionLink to="/projects">Projects</TransitionLink>
+            </li>
+            {SECTIONS.map(({ label, id }) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToTarget(`#${id}`);
+                  }}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul>
+            {SOCIALS.map(({ label, href }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
-              return (
-                <Magnetic key={item} strength={0.2}>
-                  <Component
-                    {...linkProps}
-                    className="group block text-[11vw] sm:text-[8.5vw] md:text-[7vw] leading-[0.85] opacity-80 hover:opacity-100 transition-opacity duration-500 cursor-pointer my-2 md:my-3"
-                  >
-                    <span className="hidden md:inline text-white/40 font-light mr-2 font-sans">/</span>
-                    &nbsp;
-                    <div className="relative inline-block overflow-hidden align-bottom">
-                      <span className="block bg-gradient-to-b from-white via-white/80 to-white/40 bg-clip-text text-transparent transition-transform duration-500 ease-[0.76,0,0.24,1] group-hover:-translate-y-full font-arsenica">
-                        {item}
-                      </span>
-                      <span className="block absolute top-0 left-0 w-full bg-gradient-to-b from-white via-white/80 to-white/40 bg-clip-text text-transparent transition-transform duration-500 ease-[0.76,0,0.24,1] translate-y-full group-hover:translate-y-0 font-arsenica">
-                        {item}
-                      </span>
-                    </div>
-                  </Component>
-                </Magnetic>
-              );
-            })}
-          </nav>
-
-          {/* Giant Edge-to-Edge Email Line */}
-          <div className="pt-6 border-t border-white/10">
-            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.22em] text-white/40 mb-3">
-              <span>Direct line</span>
-              <span className={copied ? 'text-emerald-400' : 'text-white/40'}>
-                {copied ? 'Copied to clipboard ✓' : 'Click to copy'}
-              </span>
-            </div>
-            <button
-              ref={emailRef}
-              type="button"
-              data-cursor="copy"
-              onClick={handleCopyEmail}
-              onMouseEnter={handleEmailEnter}
-              onMouseLeave={handleEmailLeave}
-              className="group w-full text-left font-arsenica text-[clamp(1.25rem,4.1vw,4rem)] leading-none tracking-tight text-white cursor-pointer focus:outline-none overflow-hidden py-1"
-              aria-label={`Copy email address ${EMAIL}`}
-            >
-              <span className="inline-flex flex-wrap">
-                {EMAIL.split('').map((char, i) => (
-                  <span key={i} className="relative inline-block overflow-hidden">
-                    <span
-                      className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-[110%]"
-                      style={{ transitionDelay: `${i * 10}ms` }}
-                    >
-                      {char}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-0 inline-block text-white translate-y-[110%] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
-                      style={{ transitionDelay: `${i * 10}ms` }}
-                    >
-                      {char}
-                    </span>
-                  </span>
-                ))}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Row 3: Live Clock + Closing */}
-        <div className="footer-row footer-bottom flex flex-col sm:flex-row justify-between items-start sm:items-end border-t border-white/10 pt-6 gap-4">
-          <span className="text-xs font-mono text-white/45 tracking-[0.2em] uppercase tabular-nums">
-            Solapur, IN · {istTime} IST
+      <div className="footer-name font-arsenica" aria-hidden="true">
+        {NAME.split('').map((ch, i) => (
+          <span key={i} className="footer-grow">
+            <span className="footer-letter">{ch}</span>
           </span>
-          <span className="text-xs font-mono text-white/40 tracking-[0.2em] uppercase">
-            Based in India — Building globally · © 2026
-          </span>
-        </div>
+        ))}
+      </div>
+
+      <div className="footer-base">
+        <p>It’s {time} in Solapur, India</p>
+        <p>© {new Date().getFullYear()} Atharva Baodhankar</p>
+        <button type="button" onClick={() => scrollToTarget(0)}>
+          Back to top
+        </button>
       </div>
     </footer>
   );
