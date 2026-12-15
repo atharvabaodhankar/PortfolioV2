@@ -233,7 +233,7 @@ const Skills = () => {
   );
 
   return (
-    <section id="craft" ref={sectionRef} className="craft relative w-full bg-[#FAFAF9] text-[#0A0A0B] overflow-x-clip">
+    <section id="craft" ref={sectionRef} className="craft relative w-full bg-white text-[#0A0A0B] overflow-x-clip">
       {/* Blueprint grid */}
       <div aria-hidden="true" className="craft-grid pointer-events-none absolute inset-0" />
 

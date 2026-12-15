@@ -156,7 +156,7 @@
   flex-wrap: wrap;
   gap: 1.6rem 4rem;
   padding: clamp(8rem, 16vh, 16rem) 4vw;
-  background: #fff;
+  background: #f7f6f2; /* runs into the contact section below */
 }
 
 .works-all > :first-child {

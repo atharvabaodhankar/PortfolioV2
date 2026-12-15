@@ -1,439 +1,332 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
-import ScrambleTextPlugin from 'gsap/ScrambleTextPlugin';
+import { X } from 'lucide-react';
 import useFontsReady from '../hooks/useFontsReady';
+import { createRosette } from '../lib/rosette';
 import { refreshInOrder } from '../lib/scrollOrder';
-import { ArrowUpRight, X } from 'lucide-react';
 import './Certifications.css';
 
 import cloudPracImg from '../assets/imgs/aws-cloud-practitioner.jpg';
 import aiPracImg from '../assets/imgs/aws-ai-practitioner.jpg';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 /*
- * Verified Proofs — a credential deck. Desktop pins the section: the real certificates fly in as a
- * deck, a verification scan sweeps each one, a stamp lands, and the card flips to its back
- * (competencies, credential ID) before the next one is dealt forward. Cards carry a holographic
- * foil that follows the pointer. Smaller screens and reduced motion get a readable list with
- * tap-to-flip cards.
+ * Verified Proofs — the certificates treated like banknotes. A page-wide engraving drawn from each
+ * credential ID winds itself down into a seal on the corner of the certificate, then a circle of
+ * light passes over it and shows the security print inside the paper. With a mouse, the visitor
+ * holds the light. Nothing pins.
  */
 
 const CERTS = [
   {
     id: 'cloud-practitioner',
-    code: 'AWS CLF-C02',
     title: 'AWS Certified Cloud Practitioner',
-    issuer: 'Amazon Web Services',
-    issueDate: 'Sep 2026',
-    expiryDate: 'Sep 2029',
-    issued: new Date(2026, 8, 24),
-    expires: new Date(2029, 8, 24),
+    code: 'CLF-C02',
+    issued: 'September 2026',
+    expires: 'September 2029',
     credentialId: 'c6fb527afe4f47ceb5617fda9e40f2df',
     credlyUrl: 'https://www.credly.com/badges/75af1cbd-0f22-451c-9c2b-ba7c12f70a11/linked_in_profile',
     image: cloudPracImg,
-    summary: 'Core AWS infrastructure, multi-tenant security models and cloud economics.',
-    competencies: ['Cloud Architecture', 'AWS Core Services', 'Security & Compliance', 'Cloud Economics'],
+    summary: 'Core AWS services, shared security and what running in the cloud really costs.',
   },
   {
     id: 'ai-practitioner',
-    code: 'AWS AIF-C01',
     title: 'AWS Certified AI Practitioner',
-    issuer: 'Amazon Web Services',
-    issueDate: 'Aug 2026',
-    expiryDate: 'Aug 2029',
-    issued: new Date(2026, 7, 1),
-    expires: new Date(2029, 7, 1),
+    code: 'AIF-C01',
+    issued: 'August 2026',
+    expires: 'August 2029',
     credentialId: '2cd8c2becfb045fea5200e98794bca75',
     credlyUrl: 'https://www.credly.com/badges/653ef4ab-08b4-4989-bc11-86636a61288a/linked_in_profile',
     image: aiPracImg,
-    summary: 'Generative AI, foundation model evaluation, guardrails and Amazon Bedrock.',
-    competencies: ['Generative AI & LLMs', 'Foundation Models', 'Prompt Engineering', 'Amazon Bedrock'],
+    summary: 'Generative AI, choosing and testing foundation models, guardrails and Amazon Bedrock.',
   },
 ];
 
-function validity(issued, expires) {
-  const now = Date.now();
-  const total = Math.max(expires - issued, 1);
-  const elapsed = gsap.utils.clamp(0, total, now - issued);
-  const remainingMonths = Math.max(0, Math.round((expires - now) / (1000 * 60 * 60 * 24 * 30.44)));
-  const y = Math.floor(remainingMonths / 12);
-  const m = remainingMonths % 12;
-  const label = remainingMonths <= 0 ? 'Expired' : [y && `${y}y`, m && `${m}m`].filter(Boolean).join(' ') + ' remaining';
-  return { ratio: Math.max(0.04, elapsed / total), label };
+const INK = '#d9381e';
+const REDUCED = '(prefers-reduced-motion: reduce)';
+
+// Size a canvas to its box and hand back a context that draws in CSS pixels
+const fit = (canvas, width, height) => {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = INK;
+  return ctx;
+};
+
+function Proof({ cert, onOpen }) {
+  const rowRef = useRef(null);
+  const noteRef = useRef(null);
+  const engravingRef = useRef(null);
+  const printRef = useRef(null);
+  const [copied, setCopied] = useState(false);
+
+  useGSAP(
+    () => {
+      const row = rowRef.current;
+      const note = noteRef.current;
+      const canvas = engravingRef.current;
+      const rosette = createRosette(cert.credentialId);
+      const seal = { far: 1, drawn: 0 };
+      const light = { x: 0, y: 0, r: 0 };
+      let holding = false; // the pointer has the light
+      let ctx;
+      let box;
+
+      /* ---------- The seal ---------- */
+      const drawSeal = () => {
+        ctx.clearRect(0, 0, box.width, box.height);
+        const { far } = seal;
+        ctx.globalAlpha = 1 - far * 0.72;
+        ctx.lineWidth = 0.75 + far * 0.5;
+        rosette(ctx, {
+          x: box.sealX + (box.width / 2 - box.sealX) * far,
+          y: box.sealY + (box.height / 2 - box.sealY) * far,
+          // Shrinking by a constant ratio feels like falling away, not like a slider
+          radius: box.sealR * (box.farR / box.sealR) ** far,
+          turn: far * 3.2,
+          drawn: seal.drawn,
+        });
+      };
+
+      /* ---------- The light ---------- */
+      const placeLight = () => {
+        note.style.setProperty('--x', `${light.x}px`);
+        note.style.setProperty('--y', `${light.y}px`);
+        note.style.setProperty('--r', `${Math.max(light.r, 0)}px`);
+      };
+      const lightSize = () => Math.max(note.offsetWidth * 0.19, 74);
+
+      const measure = () => {
+        const width = canvas.offsetWidth;
+        const height = canvas.offsetHeight;
+        const above = -canvas.offsetTop;
+        const stacked = note.offsetWidth > width * 0.7;
+        const side = stacked ? 0.86 : note.offsetLeft < width * 0.2 ? 0.985 : -0.02;
+        box = {
+          width,
+          height,
+          sealR: Math.max(note.offsetWidth * 0.145, 54),
+          farR: Math.max(width, height) * 0.62,
+          sealX: note.offsetLeft + note.offsetWidth * side,
+          sealY: above + note.offsetTop + note.offsetHeight * (stacked ? 0.93 : 1),
+        };
+        ctx = fit(canvas, width, height);
+        drawSeal();
+
+        const print = printRef.current;
+        const pctx = fit(print, note.offsetWidth, note.offsetHeight);
+        pctx.lineWidth = 0.9;
+        pctx.globalAlpha = 0.5;
+        rosette(pctx, { x: note.offsetWidth / 2, y: note.offsetHeight / 2, radius: note.offsetWidth * 0.56 });
+      };
+
+      const onMove = (e) => {
+        if (e.pointerType === 'touch') return;
+        const start = !holding;
+        holding = true;
+        if (start && light.r < 1) Object.assign(light, { x: e.offsetX, y: e.offsetY });
+        gsap.to(light, {
+          x: e.offsetX,
+          y: e.offsetY,
+          r: lightSize(),
+          duration: 0.35,
+          ease: 'power3.out',
+          overwrite: true,
+          onUpdate: placeLight,
+        });
+      };
+      const onLeave = () => {
+        holding = false;
+        gsap.to(light, { r: 0, duration: 0.45, ease: 'power3.in', overwrite: true, onUpdate: placeLight });
+      };
+      note.addEventListener('pointermove', onMove);
+      note.addEventListener('pointerleave', onLeave);
+
+      const still = window.matchMedia(REDUCED).matches;
+      if (still) Object.assign(seal, { far: 0, drawn: 1 });
+      measure();
+      const resize = new ResizeObserver(measure);
+      resize.observe(row);
+
+      if (!still) {
+        // Scroll winds the engraving down until it is pressed into the corner
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: row, start: 'top 85%', end: 'center 52%', scrub: 0.7, invalidateOnRefresh: true },
+            onUpdate: drawSeal,
+          })
+          .to(seal, { drawn: 1, duration: 0.6 }, 0)
+          .to(seal, { far: 0, duration: 0.95, ease: 'power2.inOut' }, 0)
+          .from(note, { y: 180, rotation: '+=9', duration: 0.95, ease: 'power2.out' }, 0)
+          .to(note, { scale: 0.975, duration: 0.03 }, 0.94)
+          .to(note, { scale: 1, duration: 0.05 }, 0.97);
+
+        // Then the light crosses the certificate, unless the visitor is holding it
+        const pass = { t: 0 };
+        gsap.to(pass, {
+          t: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: row, start: 'center 50%', end: 'bottom 35%', scrub: 0.7, invalidateOnRefresh: true },
+          onUpdate: () => {
+            if (holding) return;
+            light.x = note.offsetWidth * (0.12 + 0.76 * pass.t);
+            light.y = note.offsetHeight * (0.36 + 0.3 * Math.sin(pass.t * Math.PI));
+            light.r = lightSize() * Math.min(1, Math.sin(pass.t * Math.PI) * 2.4);
+            placeLight();
+          },
+        });
+      }
+
+      return () => {
+        resize.disconnect();
+        note.removeEventListener('pointermove', onMove);
+        note.removeEventListener('pointerleave', onLeave);
+        gsap.killTweensOf(light);
+      };
+    },
+    { scope: rowRef }
+  );
+
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText(cert.credentialId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the ID is still there to select
+    }
+  };
+
+  return (
+    <article ref={rowRef} className="proof" aria-labelledby={`proof-${cert.id}`}>
+      <button
+        ref={noteRef}
+        type="button"
+        className="proof-note"
+        aria-label={`Open the ${cert.title} certificate`}
+        data-cursor-hide
+        onClick={(e) => onOpen(cert, e.currentTarget)}
+      >
+        <img src={cert.image} alt="" width="1287" height="994" loading="lazy" />
+        <span className="proof-print" aria-hidden="true">
+          <canvas ref={printRef} />
+          <span className="proof-microtext">{`${cert.credentialId} `.repeat(60)}</span>
+        </span>
+        <span className="proof-rim" aria-hidden="true" />
+      </button>
+
+      <canvas ref={engravingRef} className="proof-engraving" aria-hidden="true" />
+
+      <div className="proof-text">
+        <h3 id={`proof-${cert.id}`} className="font-arsenica">
+          {cert.title}
+        </h3>
+        <p>{cert.summary}</p>
+        <p>
+          Exam {cert.code}. Issued {cert.issued}, valid until {cert.expires}.
+        </p>
+        <button type="button" className="proof-id" onClick={copyId}>
+          <span className="proof-id-value">{cert.credentialId}</span>
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy ID'}</span>
+        </button>
+        <a href={cert.credlyUrl} target="_blank" rel="noopener noreferrer" className="proof-verify">
+          Verify on Credly
+        </a>
+      </div>
+    </article>
+  );
 }
 
-/* Rotating seal text on a circle */
-const Stamp = ({ id }) => (
-  <svg className="proof-stamp" viewBox="0 0 120 120" aria-hidden="true">
-    <defs>
-      <path id={`stamp-${id}`} d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
-    </defs>
-    <circle cx="60" cy="60" r="57" />
-    <circle cx="60" cy="60" r="33" />
-    <text>
-      <textPath href={`#stamp-${id}`}>VERIFIED · CREDLY · AWS · VERIFIED · CREDLY · AWS ·</textPath>
-    </text>
-    <path d="M47 61 l9 9 l18 -20" className="proof-stamp-check" />
-  </svg>
-);
+function Viewer({ cert, onClose }) {
+  const ref = useRef(null);
 
-const Card = ({ cert, flipped, onFlip }) => (
-  <div className="proof-slot">
-    <button
-      type="button"
-      className={`proof-card ${flipped ? 'is-flipped' : ''}`}
-      onClick={onFlip}
-      aria-label={`${cert.title}: show ${flipped ? 'certificate' : 'details'}`}
-      data-cursor="view"
-      data-cursor-label="Flip"
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    window.lenis?.stop();
+    if (!window.matchMedia(REDUCED).matches) {
+      gsap.fromTo(dialog, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out' });
+    }
+    return () => window.lenis?.start();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="proof-viewer"
+      aria-label={`${cert.title} certificate`}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && ref.current.close()}
     >
-      <span className="proof-face proof-front">
-        <img src={cert.image} alt={`${cert.title} certificate`} loading="lazy" />
-        <span className="proof-foil" />
-        <span className="proof-scan" />
-        <Stamp id={cert.id} />
-      </span>
-      <span className="proof-face proof-back">
-        <span className="proof-back-top">
-          <span>{cert.issuer}</span>
-          <span>{cert.code}</span>
-        </span>
-        <span className="proof-back-title font-arsenica">{cert.title}</span>
-        <span className="proof-back-summary">{cert.summary}</span>
-        <span className="proof-back-list">
-          {cert.competencies.map((c) => (
-            <span key={c}>{c}</span>
-          ))}
-        </span>
-        <span className="proof-back-id">
-          <span>ID</span>
-          {cert.credentialId}
-        </span>
-      </span>
-    </button>
-  </div>
-);
+      <img src={cert.image} alt={`${cert.title} certificate, issued to Atharva Baodhankar`} />
+      <button type="button" aria-label="Close certificate" onClick={() => ref.current.close()}>
+        <X size={24} />
+      </button>
+    </dialog>
+  );
+}
 
 export default function Certifications() {
   const fontsReady = useFontsReady();
   const sectionRef = useRef(null);
-  const stageRef = useRef(null);
-  const [flipped, setFlipped] = useState({});
-  const [copiedId, setCopiedId] = useState(null);
-  const [open, setOpen] = useState(null);
   const openerRef = useRef(null);
-  const closeBtnRef = useRef(null);
-  const pinnedRef = useRef(false);
-
-  const toggleFlip = (id) => {
-    // In the pinned sequence, scroll drives the flip; clicks open the certificate instead
-    if (pinnedRef.current) {
-      const cert = CERTS.find((c) => c.id === id);
-      openerRef.current = document.activeElement;
-      setOpen(cert);
-      return;
-    }
-    setFlipped((f) => ({ ...f, [id]: !f[id] }));
-  };
-
-  const copyId = async (cert) => {
-    try {
-      await navigator.clipboard.writeText(cert.credentialId);
-      setCopiedId(cert.id);
-      setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      // Clipboard blocked
-    }
-  };
+  const [open, setOpen] = useState(null);
 
   useGSAP(
     () => {
-      // Split and measure text only with the real fonts
       if (!fontsReady) return undefined;
-      const section = sectionRef.current;
-      const q = gsap.utils.selector(section);
-      // The pinned deck and the inline (small-screen) cards are separate sets
-      const pick = (scope) => ({
-        slots: q(`${scope} .proof-slot`),
-        cards: q(`${scope} .proof-card`),
-        scans: q(`${scope} .proof-scan`),
-        stamps: q(`${scope} .proof-stamp`),
-      });
-      const panels = q('.proof-panel');
-      const ids = q('.proof-panel-id-text');
-      const heading = new SplitText(q('.proof-title'), { type: 'words', wordsClass: 'proof-word' });
-
       const mm = gsap.matchMedia();
-
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        section.dataset.mode = 'pinned';
-        pinnedRef.current = true;
-        const { slots, cards, scans, stamps } = pick('.proof-stage-wrap');
-
-        gsap.from(heading.words, {
-          yPercent: 115,
-          duration: 1,
-          stagger: 0.08,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: section, start: 'top 75%' },
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const title = new SplitText('.proofs-title', { type: 'words', mask: 'words' });
+        gsap.from(title.words, {
+          yPercent: 110,
+          duration: 1.1,
+          stagger: 0.1,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '.proofs-title', start: 'top 85%' },
         });
-
-        // Starting pose: both cards far away, tumbling
-        gsap.set(slots, { xPercent: -50, yPercent: -50, z: -1400, y: 260, rotationX: 70, rotationZ: (i) => (i ? 24 : -22), autoAlpha: 0 });
-        gsap.set(cards, { rotationY: 0 });
-        gsap.set(scans, { yPercent: -120, autoAlpha: 0 });
-        gsap.set(stamps, { scale: 2.4, rotation: -60, autoAlpha: 0 });
-        gsap.set(panels, { autoAlpha: 0, y: 40 });
-        ids.forEach((el) => (el.textContent = '································'));
-
-        const tl = gsap.timeline({
-          defaults: { ease: 'power2.inOut' },
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${window.innerHeight * 4.2}`,
-            pin: true,
-            scrub: 1,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        // 1. The deck arrives: card 2 settles behind card 1
-        tl.to(slots[1], { z: -260, x: 70, y: -36, rotationX: 6, rotationY: -18, rotationZ: 7, autoAlpha: 1, duration: 1.1, ease: 'power3.out' }, 0)
-          .to(slots[0], { z: 0, x: 0, y: 0, rotationX: 6, rotationY: -16, rotationZ: -3, autoAlpha: 1, duration: 1.1, ease: 'power3.out' }, 0.1);
-
-        const verify = (i, at) => {
-          tl.to(panels[i], { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, at)
-            .set(scans[i], { autoAlpha: 1 }, at)
-            .to(scans[i], { yPercent: 1100, duration: 1, ease: 'power1.inOut' }, at)
-            .to(ids[i], { scrambleText: { text: CERTS[i].credentialId, chars: '0123456789abcdef', speed: 0.6 }, duration: 0.9, ease: 'none' }, at + 0.1)
-            .set(scans[i], { autoAlpha: 0 }, at + 1)
-            .to(stamps[i], { scale: 1, rotation: -14, autoAlpha: 1, duration: 0.35, ease: 'back.out(2.2)' }, at + 1)
-            .to(slots[i], { y: 6, duration: 0.1, ease: 'power2.in' }, at + 1.02)
-            .to(slots[i], { y: 0, duration: 0.25, ease: 'power2.out' }, at + 1.12);
-        };
-        const flip = (i, at) => {
-          tl.to(cards[i], { rotationY: 180, duration: 0.9, ease: 'power3.inOut' }, at)
-            .to(slots[i], { z: 140, duration: 0.45, ease: 'power2.out' }, at)
-            .to(slots[i], { z: 0, duration: 0.45, ease: 'power2.in' }, at + 0.45);
-        };
-
-        // 2. Credential 01: scan, stamp, flip
-        verify(0, 1.3);
-        flip(0, 2.9);
-
-        // 3. File card 1 away, deal card 2 forward
-        tl.to(slots[0], { x: () => -slots[0].offsetWidth * 0.62, z: -420, y: 40, rotationY: -28, rotationZ: -11, duration: 1, ease: 'power3.inOut' }, 4.1)
-          .to(panels[0], { autoAlpha: 0, y: -40, duration: 0.4, ease: 'power2.in' }, 4.1)
-          .to(slots[1], { z: 0, x: 0, y: 0, rotationX: 6, rotationY: -16, rotationZ: -3, duration: 1, ease: 'power3.inOut' }, 4.2);
-
-        // 4. Credential 02
-        verify(1, 5.2);
-        flip(1, 6.8);
-        tl.to({}, { duration: 0.6 });
-
-        // Pointer tilt + foil
-        const stage = stageRef.current;
-        const rx = gsap.quickTo(stage, 'rotationX', { duration: 0.7, ease: 'power3.out' });
-        const ry = gsap.quickTo(stage, 'rotationY', { duration: 0.7, ease: 'power3.out' });
-        const onMove = (e) => {
-          const r = section.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          ry((px - 0.5) * 14);
-          rx(-(py - 0.5) * 10);
-          section.style.setProperty('--mx', `${px * 100}%`);
-          section.style.setProperty('--my', `${py * 100}%`);
-        };
-        section.addEventListener('mousemove', onMove);
-
-        return () => {
-          section.removeEventListener('mousemove', onMove);
-          delete section.dataset.mode;
-          pinnedRef.current = false;
-        };
+        return () => title.revert();
       });
-
-      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        const { slots, scans, stamps } = pick('.proof-inline');
-        gsap.from(heading.words, {
-          yPercent: 115,
-          duration: 1,
-          stagger: 0.08,
-          ease: 'power4.out',
-          scrollTrigger: { trigger: section, start: 'top 80%' },
-        });
-        slots.forEach((slot, i) => {
-          gsap.set(stamps[i], { scale: 2.4, rotation: -60, autoAlpha: 0 });
-          gsap.set(scans[i], { yPercent: -120, autoAlpha: 0 });
-          gsap
-            .timeline({ scrollTrigger: { trigger: slot, start: 'top 80%' } })
-            .from(slot, { y: 120, rotationX: 50, rotationZ: i ? 10 : -10, autoAlpha: 0, duration: 1, ease: 'power3.out' })
-            .set(scans[i], { autoAlpha: 1 })
-            .to(scans[i], { yPercent: 1100, duration: 1, ease: 'power1.inOut' })
-            .set(scans[i], { autoAlpha: 0 })
-            .to(stamps[i], { scale: 1, rotation: -14, autoAlpha: 1, duration: 0.4, ease: 'back.out(2.2)' });
-        });
-      });
-
       refreshInOrder();
-
-      return () => {
-        mm.revert();
-        heading.revert();
-      };
+      return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [fontsReady], revertOnUpdate: true }
   );
 
-  /* ---------------- Lightbox ---------------- */
-  useLayoutEffect(() => {
-    if (!open) return undefined;
-    document.body.style.overflow = 'hidden';
-    window.lenis?.stop?.();
-    closeBtnRef.current?.focus({ preventScroll: true });
-    gsap.fromTo('.proof-lightbox-inner', { y: 30, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
-    gsap.fromTo('.proof-lightbox-backdrop', { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    const onKey = (e) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      window.lenis?.start?.();
-      openerRef.current?.focus?.({ preventScroll: true });
-    };
-  }, [open]);
-
-  useEffect(() => () => window.lenis?.start?.(), []);
+  const close = () => {
+    setOpen(null);
+    openerRef.current?.focus({ preventScroll: true });
+  };
 
   return (
-    <section id="certifications" ref={sectionRef} className="proof relative w-full bg-white text-[#0A0A0B]">
-      <div aria-hidden="true" className="proof-holo-bg" />
+    <section id="certifications" ref={sectionRef} className="proofs" aria-labelledby="proofs-title">
+      <header className="proofs-head">
+        <h2 id="proofs-title" className="proofs-title font-arsenica">
+          Verified Proofs
+        </h2>
+        <p>Each seal is drawn from the certificate’s own ID. Change one character and you’d get a different seal.</p>
+      </header>
 
-      <div className="proof-frame relative max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16">
-        <header className="proof-header flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <h2 className="proof-title font-arsenica text-[clamp(3.2rem,8vw,8.5rem)] leading-[0.86] tracking-tight" data-cursor="text">
-              Verified Proofs
-            </h2>
-          </div>
-        </header>
+      {CERTS.map((cert) => (
+        <Proof
+          key={cert.id}
+          cert={cert}
+          onOpen={(c, opener) => {
+            openerRef.current = opener;
+            setOpen(c);
+          }}
+        />
+      ))}
 
-        <div className="proof-body grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-12">
-          <div className="proof-panels relative">
-            {CERTS.map((cert) => {
-              const v = validity(cert.issued, cert.expires);
-              return (
-                <article key={cert.id} className="proof-panel" aria-labelledby={`proof-${cert.id}`}>
-                  <h3 id={`proof-${cert.id}`} className="font-arsenica text-[clamp(2.6rem,3.8vw,4.6rem)] leading-[0.95] tracking-tight" data-cursor="text">
-                    {cert.title}
-                  </h3>
-                  <p className="mt-5 text-[1.9rem] leading-[1.55] text-black/70 max-w-md">{cert.summary}</p>
-
-                  <dl className="proof-meta">
-                    <div>
-                      <dt>Issued</dt>
-                      <dd>{cert.issueDate}</dd>
-                    </div>
-                    <div>
-                      <dt>Valid until</dt>
-                      <dd>{cert.expiryDate}</dd>
-                    </div>
-                    <div className="proof-meta-wide">
-                      <dt>{v.label}</dt>
-                      <dd className="proof-validity">
-                        <span style={{ width: `${Math.round(v.ratio * 100)}%` }} />
-                      </dd>
-                    </div>
-                    <div className="proof-meta-wide">
-                      <dt>Credential ID</dt>
-                      <dd>
-                        <button type="button" className="proof-panel-id" onClick={() => copyId(cert)} data-cursor="copy">
-                          <span className="proof-panel-id-text" aria-hidden="true">
-                            {cert.credentialId}
-                          </span>
-                          <span className="sr-only">{cert.credentialId}, copy</span>
-                          <span className="proof-copied">{copiedId === cert.id ? 'Copied ✓' : ''}</span>
-                        </button>
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
-                    <a href={cert.credlyUrl} target="_blank" rel="noopener noreferrer" className="proof-btn proof-btn-solid">
-                      Verify on Credly <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                    <button
-                      type="button"
-                      className="proof-btn"
-                      onClick={(e) => {
-                        openerRef.current = e.currentTarget;
-                        setOpen(cert);
-                      }}
-                    >
-                      View certificate
-                    </button>
-                  </div>
-
-                  {/* Inline card on smaller screens */}
-                  <div className="proof-inline">
-                    <div className="proof-stage-inline">
-                      <Card cert={cert} flipped={!!flipped[cert.id]} onFlip={() => toggleFlip(cert.id)} />
-                    </div>
-                    <p className="mt-4 text-black/60">Tap the card to flip it</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Pinned deck (desktop) */}
-          <div className="proof-stage-wrap" aria-hidden="true">
-            <div ref={stageRef} className="proof-stage">
-              {CERTS.map((cert) => (
-                <Card key={cert.id} cert={cert} flipped={false} onFlip={() => toggleFlip(cert.id)} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {open && (
-        <div role="dialog" aria-modal="true" aria-label={`${open.title} certificate`} className="proof-lightbox">
-          <div className="proof-lightbox-backdrop" onClick={() => setOpen(null)} />
-          <div className="proof-lightbox-inner">
-            <div className="flex items-center justify-between gap-4 text-white mb-4">
-              <div className="min-w-0">
-                <p className="font-arsenica text-[2rem] leading-tight truncate">{open.title}</p>
-                <p className="font-mono text-[12px] text-white/60 break-all">ID {open.credentialId}</p>
-              </div>
-              <button
-                type="button"
-                ref={closeBtnRef}
-                onClick={() => setOpen(null)}
-                aria-label="Close certificate"
-                className="shrink-0 w-11 h-11 border border-white/25 bg-white/10 hover:bg-white/20 flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <img src={open.image} alt={`${open.title} certificate`} className="w-full h-auto border border-white/15" />
-            <div className="flex flex-wrap items-center justify-between gap-3 mt-4 font-mono text-[12px] text-white/70">
-              <span>
-                Issued {open.issueDate} · Valid until {open.expiryDate}
-              </span>
-              <a href={open.credlyUrl} target="_blank" rel="noopener noreferrer" className="proof-btn proof-btn-light">
-                Verify on Credly <ArrowUpRight className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {open && <Viewer cert={open} onClose={close} />}
     </section>
   );
 }
