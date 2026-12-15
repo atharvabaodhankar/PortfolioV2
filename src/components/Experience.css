@@ -1,0 +1,61 @@
+/* Work history */
+
+.jobs {
+  padding: clamp(10rem, 20vh, 20rem) 4vw;
+  background: #fff;
+  color: #0a0a0b;
+}
+
+.jobs > h2 {
+  font-size: clamp(4.4rem, 8vw, 15rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.jobs ol {
+  margin-top: clamp(5rem, 10vh, 10rem);
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto;
+  gap: 2rem 5vw;
+  padding: 3.6rem 0;
+  border-top: 1px solid rgba(10, 10, 11, 0.18);
+}
+
+.jobs h3 {
+  font-size: clamp(3rem, 3.2vw, 5.6rem);
+  line-height: 1.05;
+}
+
+.jobs-role,
+.jobs-about,
+.jobs-when {
+  font-size: 1.9rem;
+  line-height: 1.55;
+}
+
+.jobs-role {
+  margin-top: 0.8rem;
+}
+
+.jobs-about {
+  max-width: 56ch;
+  white-space: pre-line;
+}
+
+.jobs-when {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .jobs {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .jobs li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

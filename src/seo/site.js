@@ -259,6 +259,7 @@ export const caseStudySeo = (study, slug) => ({
   title: study.title,
   pageTitle: study.seoTitle,
   description: clampDescription(study.seoDescription),
+  image: study.image,
   technologies: study.technologies,
   category: study.category,
   github: study.github,

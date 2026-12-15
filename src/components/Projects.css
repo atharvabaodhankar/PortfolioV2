@@ -1,0 +1,222 @@
+/* Selected Works — stacked sheets */
+
+.works {
+  position: relative;
+  overflow-x: clip;
+  background: #0a0a0b;
+  color: #0a0a0b;
+}
+
+.works-head {
+  padding: clamp(10rem, 20vh, 20rem) 4vw clamp(5rem, 9vh, 9rem);
+  background: #fff;
+}
+
+.works-head h2 {
+  font-size: clamp(5.4rem, 12.4vw, 24rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.works-loading,
+.works-error {
+  background: #f7f6f2;
+}
+
+.works-error {
+  padding: 10rem 4vw;
+}
+
+.works-error p {
+  font-size: 1.9rem;
+}
+
+.works-error button {
+  min-height: 5.2rem;
+  margin-top: 2.4rem;
+  padding: 0 2.6rem;
+  border: 1px solid #0a0a0b;
+  font-size: 1.7rem;
+  cursor: pointer;
+}
+
+/* ---------- Sheets ---------- */
+.works-slot {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.works-sheet {
+  --sheet: #f7f6f2;
+  --type: #0a0a0b;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(1rem, 3vh, 4rem) 4vw;
+  height: 100%;
+  padding: clamp(7rem, 11vh, 12rem) 4vw 0;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--type);
+  will-change: transform;
+}
+
+.works-slot:nth-child(4n + 1) .works-sheet {
+  --sheet: #d9381e;
+  --type: #fff;
+}
+
+.works-slot:nth-child(4n + 3) .works-sheet {
+  --sheet: #0a0a0b;
+  --type: #f4f1ea;
+}
+
+.works-slot:nth-child(4n) .works-sheet {
+  --sheet: #e4dccb;
+}
+
+.works-name {
+  grid-column: 1 / -1;
+  font-size: min(15vw, 27vh, calc(150vw / var(--chars)));
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-left: -0.03em;
+  padding-bottom: 0.06em;
+}
+
+.works-about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: end;
+  padding-bottom: clamp(3rem, 7vh, 7rem);
+}
+
+.works-lead {
+  max-width: 24ch;
+  font-size: clamp(2rem, 1.9vw, 3rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.works-tech {
+  margin-top: 1.6rem;
+  font-size: 1.7rem;
+}
+
+.works-open {
+  margin-top: 3.2rem;
+  padding-bottom: 0.4rem;
+  font-size: 1.8rem;
+  background: linear-gradient(currentColor 0 0) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.works-sheet:hover .works-open {
+  background-size: 0 1px;
+}
+
+.works-sheet:focus-visible {
+  outline: 3px solid var(--type);
+  outline-offset: -1.2rem;
+}
+
+/* The print runs off the bottom edge of the sheet */
+.works-print {
+  align-self: start;
+  transform-origin: 50% 100%;
+}
+
+.works-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  padding: clamp(0.6rem, 0.9vw, 1.4rem);
+  background: #fffefb;
+  box-shadow: 0 3rem 7rem -2rem rgba(0, 0, 0, 0.5);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .works-sheet:hover .works-print img {
+    transform: translateY(-2.5%) rotate(-1deg);
+  }
+}
+
+/* ---------- Everything else ---------- */
+.works-all {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1.6rem 4rem;
+  padding: clamp(8rem, 16vh, 16rem) 4vw;
+  background: #fff;
+}
+
+.works-all > :first-child {
+  font-size: clamp(4.4rem, 8vw, 15rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.works-all:hover > :first-child {
+  transform: translateX(1.5vw);
+}
+
+.works-all-note {
+  padding-bottom: 0.4rem;
+  font-size: 2rem;
+  border-bottom: 1px solid currentColor;
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 1 / 1) {
+  .works-head,
+  .works-all,
+  .works-error {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .works-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 2rem;
+    padding: 8rem 2rem 0;
+  }
+
+  .works-name {
+    font-size: min(19vw, calc(158vw / var(--chars)));
+  }
+
+  .works-about {
+    align-self: start;
+    padding-bottom: 1.6rem;
+  }
+
+  .works-open {
+    margin-top: 2rem;
+  }
+
+  /* Wider than the phone, so the screenshot stays legible */
+  .works-print {
+    align-self: center;
+    width: 118%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-slot {
+    position: relative;
+  }
+
+  .works :is(.works-open, .works-print img, .works-all > :first-child) {
+    transition: none;
+  }
+}

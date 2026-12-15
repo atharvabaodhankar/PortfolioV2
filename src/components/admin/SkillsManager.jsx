@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient';
+import { LAYERS } from '../../data/craft';
 import { Plus, Edit2, Trash2, X, Wrench } from 'lucide-react';
 
 export default function SkillsManager() {
@@ -141,14 +142,20 @@ export default function SkillsManager() {
               </div>
 
               <div>
-                <label className="block text-base font-medium mb-1">Category</label>
-                <input
-                  type="text"
-                  value={formData.category}
+                <label className="block text-base font-medium mb-1">Category *</label>
+                <select
+                  value={formData.category || ''}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  required
                   className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                  placeholder="Frontend, Backend, etc."
-                />
+                >
+                  <option value="" disabled>
+                    Where it appears on the site
+                  </option>
+                  {LAYERS.map((layer) => (
+                    <option key={layer.name}>{layer.name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>

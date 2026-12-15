@@ -6,7 +6,7 @@ import SplitText from 'gsap/SplitText';
 import ScrambleTextPlugin from 'gsap/ScrambleTextPlugin';
 import useFontsReady from '../hooks/useFontsReady';
 import { refreshInOrder } from '../lib/scrollOrder';
-import { ArrowUpRight, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import './Certifications.css';
 
 import cloudPracImg from '../assets/imgs/aws-cloud-practitioner.jpg';
@@ -55,8 +55,6 @@ const CERTS = [
   },
 ];
 
-const pad = (n) => String(n).padStart(2, '0');
-
 function validity(issued, expires) {
   const now = Date.now();
   const total = Math.max(expires - issued, 1);
@@ -83,7 +81,7 @@ const Stamp = ({ id }) => (
   </svg>
 );
 
-const Card = ({ cert, index, flipped, onFlip }) => (
+const Card = ({ cert, flipped, onFlip }) => (
   <div className="proof-slot">
     <button
       type="button"
@@ -91,7 +89,7 @@ const Card = ({ cert, index, flipped, onFlip }) => (
       onClick={onFlip}
       aria-label={`${cert.title}: show ${flipped ? 'certificate' : 'details'}`}
       data-cursor="view"
-      data-cursor-label="FLIP"
+      data-cursor-label="Flip"
     >
       <span className="proof-face proof-front">
         <img src={cert.image} alt={`${cert.title} certificate`} loading="lazy" />
@@ -101,7 +99,7 @@ const Card = ({ cert, index, flipped, onFlip }) => (
       </span>
       <span className="proof-face proof-back">
         <span className="proof-back-top">
-          <span>Credential {pad(index + 1)}</span>
+          <span>{cert.issuer}</span>
           <span>{cert.code}</span>
         </span>
         <span className="proof-back-title font-arsenica">{cert.title}</span>
@@ -320,37 +318,22 @@ export default function Certifications() {
       <div className="proof-frame relative max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16">
         <header className="proof-header flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-black/45 mb-5 flex items-center gap-3">
-              <ShieldCheck className="w-4 h-4 text-[#D9381E]" />
-              Credly-verified · Amazon Web Services
-            </p>
             <h2 className="proof-title font-arsenica text-[clamp(3.2rem,8vw,8.5rem)] leading-[0.86] tracking-tight" data-cursor="text">
               Verified Proofs
             </h2>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/45 md:pb-4">
-            {pad(CERTS.length)} credentials · on-chain energy, off-chain proof
-          </p>
         </header>
 
         <div className="proof-body grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-12">
           <div className="proof-panels relative">
-            {CERTS.map((cert, i) => {
+            {CERTS.map((cert) => {
               const v = validity(cert.issued, cert.expires);
               return (
                 <article key={cert.id} className="proof-panel" aria-labelledby={`proof-${cert.id}`}>
-                  <div className="flex items-baseline gap-5">
-                    <span className="font-['Bodoni_Moda'] italic font-light text-[clamp(3.6rem,5vw,6rem)] leading-none text-black/20">
-                      {pad(i + 1)}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/50">
-                      {cert.code} / {cert.issuer}
-                    </span>
-                  </div>
-                  <h3 id={`proof-${cert.id}`} className="font-arsenica text-[clamp(2.6rem,3.8vw,4.6rem)] leading-[0.95] tracking-tight mt-4" data-cursor="text">
+                  <h3 id={`proof-${cert.id}`} className="font-arsenica text-[clamp(2.6rem,3.8vw,4.6rem)] leading-[0.95] tracking-tight" data-cursor="text">
                     {cert.title}
                   </h3>
-                  <p className="mt-4 text-[1.6rem] leading-relaxed text-black/60 max-w-md">{cert.summary}</p>
+                  <p className="mt-5 text-[1.9rem] leading-[1.55] text-black/70 max-w-md">{cert.summary}</p>
 
                   <dl className="proof-meta">
                     <div>
@@ -362,7 +345,7 @@ export default function Certifications() {
                       <dd>{cert.expiryDate}</dd>
                     </div>
                     <div className="proof-meta-wide">
-                      <dt>Validity · {v.label}</dt>
+                      <dt>{v.label}</dt>
                       <dd className="proof-validity">
                         <span style={{ width: `${Math.round(v.ratio * 100)}%` }} />
                       </dd>
@@ -400,9 +383,9 @@ export default function Certifications() {
                   {/* Inline card on smaller screens */}
                   <div className="proof-inline">
                     <div className="proof-stage-inline">
-                      <Card cert={cert} index={i} flipped={!!flipped[cert.id]} onFlip={() => toggleFlip(cert.id)} />
+                      <Card cert={cert} flipped={!!flipped[cert.id]} onFlip={() => toggleFlip(cert.id)} />
                     </div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/40 mt-3">Tap the card to flip</p>
+                    <p className="mt-4 text-black/60">Tap the card to flip it</p>
                   </div>
                 </article>
               );
@@ -412,8 +395,8 @@ export default function Certifications() {
           {/* Pinned deck (desktop) */}
           <div className="proof-stage-wrap" aria-hidden="true">
             <div ref={stageRef} className="proof-stage">
-              {CERTS.map((cert, i) => (
-                <Card key={cert.id} cert={cert} index={i} flipped={false} onFlip={() => toggleFlip(cert.id)} />
+              {CERTS.map((cert) => (
+                <Card key={cert.id} cert={cert} flipped={false} onFlip={() => toggleFlip(cert.id)} />
               ))}
             </div>
           </div>

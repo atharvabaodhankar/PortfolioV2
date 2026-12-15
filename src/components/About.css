@@ -1,0 +1,85 @@
+/* About — one statement, one portrait, two paragraphs */
+
+.about {
+  padding: clamp(14rem, 26vh, 26rem) 4vw clamp(10rem, 20vh, 20rem);
+  overflow-x: clip;
+  background: #fff;
+  color: #0a0a0b;
+}
+
+.about-statement {
+  max-width: 19em;
+  font-size: clamp(3.8rem, 6.1vw, 12rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.about-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 8vw;
+  margin-top: clamp(8rem, 18vh, 18rem);
+}
+
+.about-print {
+  justify-self: end;
+  width: min(100%, 44rem);
+  padding: 1.2rem 1.2rem 5rem;
+  background: #fffefb;
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.16), 0 4rem 7rem -3rem rgba(40, 32, 20, 0.45);
+}
+
+.about-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.about-text {
+  max-width: 34em;
+  font-size: clamp(1.9rem, 1.65vw, 2.6rem);
+}
+
+.about-text p {
+  font-size: inherit;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.about-text p + p {
+  margin-top: 1.3em;
+}
+
+.about-text a {
+  background: linear-gradient(#d9381e 0 0) 0 100% / 100% 1.5px no-repeat;
+  transition: color 0.25s;
+}
+
+.about-text a:hover {
+  color: #d9381e;
+}
+
+.about-text a:focus-visible {
+  outline: 2px solid #d9381e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .about {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .about-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7rem;
+  }
+
+  .about-print {
+    justify-self: center;
+    width: 78%;
+  }
+}

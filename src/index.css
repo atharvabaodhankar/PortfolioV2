@@ -48,6 +48,12 @@
     font-family: ArsenicaDemibold, ArsenicaMedium, 'Bodoni Moda', serif !important;
 }
 
+/* Digits come from Bodoni Moda: sturdier strokes, so they match the letters beside them */
+.font-arsenica {
+    font-weight: 600;
+    font-variation-settings: 'opsz' 18;
+}
+
 * {
     font-family: "Inter", sans-serif;
 }
@@ -83,25 +89,6 @@ p {
     line-height: 2.5rem;
 }
 
-/* Projects Section: Pointer fine vs coarse display */
-.project-inline-media {
-    display: block;
-}
-@media (hover: hover) and (pointer: fine) {
-    .project-inline-media {
-        display: none !important;
-    }
-}
-
-/* Projects Section: CSS-only row dimming on hover & focus */
-.projects-list:hover .project-index-row {
-    opacity: 0.25;
-}
-.projects-list .project-index-row:hover,
-.projects-list .project-index-row:focus-within {
-    opacity: 1 !important;
-}
-
 /* Premium About Section Enhancements */
 .about-portrait-img {
     filter: grayscale(100%);
@@ -109,81 +96,14 @@ p {
     transition: filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), -webkit-filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.tilt-card:hover .about-portrait-img,
 .image-container:hover .about-portrait-img {
     filter: grayscale(0%);
     -webkit-filter: grayscale(0%);
 }
 
-/* About section specific animations */
-.reveal-text {
-    animation: reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    opacity: 0;
-    transform: translateY(40px);
-}
-
-.image-container {
-    perspective: 1000px;
-}
-
-.tilt-card {
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-    transform-style: preserve-3d;
-}
-
-.image-container:hover .tilt-card {
-    transform: rotateY(-5deg) rotateX(2deg);
-}
-
-@keyframes reveal {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.underline-anim {
-    position: relative;
-    display: inline-block;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.underline-anim::after {
-    content: "";
-    position: absolute;
-    width: 100%;
-    transform: scaleX(0);
-    height: 1px;
-    bottom: 2px;
-    left: 0;
-    background-color: currentColor;
-    transform-origin: bottom right;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.underline-anim:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-}
-
 /* Font family overrides - ensure proper loading */
 
 .font-sans {
-    font-family: 'Inter', sans-serif !important;
-}
-
-/* Specific About section font fixes */
-
-#aboutme h2 {
-    font-family: 'Inter', sans-serif !important;
-}
-
-#aboutme p {
-    font-family: 'Inter', sans-serif !important;
-}
-
-#aboutme span {
     font-family: 'Inter', sans-serif !important;
 }
 

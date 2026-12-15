@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
 import useFontsReady from '../hooks/useFontsReady';
 import { refreshInOrder } from '../lib/scrollOrder';
+import { LAYERS } from '../data/craft';
 import './Skills.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -14,45 +15,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
  * application. Desktop pins the section, explodes the stack, then climbs it layer by layer.
  * Smaller screens and reduced motion get a sticky stack with a readable list.
  */
-
-const LAYERS = [
-  {
-    code: 'INFRA',
-    name: 'Cloud & Infrastructure',
-    line: 'AWS-certified foundations: compute, storage, networking and the pipelines that ship to them.',
-    skills: ['AWS', 'Docker', 'Linux', 'GitHub Actions', 'DigitalOcean', 'Managed Databases', 'Object Storage'],
-  },
-  {
-    code: 'SYSTEMS',
-    name: 'Distributed Systems',
-    line: 'Services that stay fast under load: real-time transport, event flows and data stores built to scale out.',
-    skills: ['Node.js', 'Express.js', 'Redis', 'ScyllaDB', 'WebSockets', 'WebRTC', 'Event-driven Systems'],
-  },
-  {
-    code: 'PROTOCOL',
-    name: 'Blockchain Protocols',
-    line: 'Smart contracts and on-chain logic designed for security, clarity and long-lived protocol design.',
-    skills: ['Solidity', 'Ethereum', 'Polygon', 'Smart Contracts', 'Hardhat', 'Ethers.js', 'IPFS'],
-  },
-  {
-    code: 'ACCOUNTS',
-    name: 'Account Abstraction',
-    line: 'Wallets that feel like apps: ERC-4337 smart accounts, gas sponsorship and UserOperation tooling.',
-    skills: ['ERC-4337', 'Smart Wallets', 'Bundlers', 'Paymasters', 'UserOperations', 'Viem'],
-  },
-  {
-    code: 'PRIVACY',
-    name: 'Zero-Knowledge & Cryptography',
-    line: 'Prove the claim, keep the data: ZK circuits, soulbound credentials and client-side encryption.',
-    skills: ['Circom', 'Groth16', 'SnarkJS', 'Poseidon', 'ERC-5192', 'Web Crypto API', 'AES-256-GCM'],
-  },
-  {
-    code: 'APP',
-    name: 'Apps & Interfaces',
-    line: 'The layer people touch: dApps and full-stack products with motion, AI and wallets built in.',
-    skills: ['TypeScript', 'React', 'Next.js', 'REST APIs', 'GSAP', 'OpenAI API', 'RAG'],
-  },
-];
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -67,6 +29,27 @@ const Skills = () => {
   const sceneRef = useRef(null);
   const spinRef = useRef(null);
   const tiltRef = useRef(null);
+  const [added, setAdded] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { supabase } = await import('../lib/supabaseClient');
+      const { data, error } = await supabase
+        .from('skills')
+        .select('name, category')
+        .order('display_order', { ascending: true });
+      if (error) console.error('Could not load skills:', error);
+      else if (alive && data.length) setAdded(data);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const skillsOf = (layer) => [
+    ...new Set([...layer.skills, ...added.filter((s) => s.category === layer.name).map((s) => s.name)]),
+  ];
 
   useGSAP(
     () => {
@@ -81,13 +64,11 @@ const Skills = () => {
       const panels = q('.craft-panel');
       const navItems = q('.craft-nav-item');
       const beam = q('.craft-beam')[0];
-      const counter = q('.craft-counter')[0];
       const last = LAYERS.length - 1;
 
       const setActiveNav = (i) => {
         // The index lists the top layer first, so count from the end
         navItems.forEach((el, n) => el.classList.toggle('is-active', last - n === i));
-        if (counter) counter.textContent = pad(i + 1);
       };
 
       const heading = new SplitText(q('.craft-title'), { type: 'lines,words', linesClass: 'overflow-hidden' });
@@ -167,7 +148,7 @@ const Skills = () => {
             .to(fogs[i], { opacity: 0, duration: 0.5 }, at)
             .to(skins[i], { opacity: 1, duration: 0.4 }, at + 0.1)
             .to(panels[i - 1], { autoAlpha: 0, y: -40, duration: 0.4, ease: 'power2.in' }, at)
-            .fromTo(panels[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, at + 0.3);
+            .fromTo(panels[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, at + 0.42);
         }
 
         // 3. Whole stack lights up together before handing off
@@ -260,47 +241,28 @@ const Skills = () => {
         {/* Header */}
         <header className="craft-header flex items-end justify-between gap-6 pt-24 lg:pt-28">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-black/45 mb-5 flex items-center gap-3">
-              <span className="inline-block w-2 h-2 rounded-full bg-[#D9381E]" />
-              The stack · bare metal to browser
-            </p>
             <h2 className="craft-title font-arsenica text-[clamp(3.2rem,8vw,8.5rem)] leading-[0.86] tracking-tight" data-cursor="text">
               Areas of Craft
             </h2>
-          </div>
-          <div className="hidden md:flex items-baseline gap-2 font-mono text-black/50 shrink-0 pb-3">
-            <span className="text-[11px] uppercase tracking-[0.2em]">Layer</span>
-            <span className="craft-counter text-3xl text-[#0A0A0B] tabular-nums">01</span>
-            <span className="text-sm tabular-nums">/ {pad(LAYERS.length)}</span>
           </div>
         </header>
 
         <div className="craft-body grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-12">
           {/* Layer details */}
           <div className="craft-panels relative order-2 lg:order-1">
-            {LAYERS.map((layer, i) => (
+            {LAYERS.map((layer) => (
               <article key={layer.code} className="craft-panel" aria-labelledby={`craft-${layer.code}`}>
-                <div className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em] text-black/45">
-                  <span className="text-[#D9381E]">L{pad(i + 1)}</span>
-                  <span className="h-px w-10 bg-black/20" />
-                  <span>{layer.code}</span>
-                </div>
                 <h3
                   id={`craft-${layer.code}`}
                   data-cursor="text"
-                  className="font-arsenica text-[clamp(2.2rem,4.2vw,4.6rem)] leading-[0.92] tracking-tight mt-5"
+                  className="font-arsenica text-[clamp(2.2rem,4.2vw,4.6rem)] leading-[0.92] tracking-tight"
                 >
                   {layer.name}
                 </h3>
-                <p className="mt-5 max-w-md text-[1.6rem] leading-relaxed text-black/60">{layer.line}</p>
-                <ul className="mt-7 flex flex-wrap gap-2 max-w-lg" aria-label={`${layer.name} skills`}>
-                  {layer.skills.map((skill) => (
-                    <li
-                      key={skill}
-                      className="px-3.5 py-1.5 border border-black/15 rounded-full font-mono text-[12px] tracking-wide text-black/75 bg-white/70"
-                    >
-                      {skill}
-                    </li>
+                <p className="mt-5 max-w-md text-[1.9rem] leading-[1.55] text-black/70">{layer.line}</p>
+                <ul className="craft-skills" aria-label={`${layer.name} skills`}>
+                  {skillsOf(layer).map((skill) => (
+                    <li key={skill}>{skill}</li>
                   ))}
                 </ul>
               </article>
@@ -318,9 +280,7 @@ const Skills = () => {
                     <div className="craft-plate">
                       <div className="craft-skin" />
                       <div className="craft-fog" />
-                      <span className="craft-plate-label">
-                        L{pad(i + 1)} · {layer.code}
-                      </span>
+                      <span className="craft-plate-label">{layer.name}</span>
                       <span className="craft-plate-index">{pad(i + 1)}</span>
                       <span className="craft-plate-ring">
                         {layer.skills.map((s, n) => (
@@ -336,10 +296,9 @@ const Skills = () => {
 
             {/* Layer index */}
             <ol className="craft-nav hidden lg:flex">
-              {LAYERS.map((layer, i) => (
+              {LAYERS.map((layer) => (
                 <li key={layer.code} className="craft-nav-item">
-                  <span className="tabular-nums">{pad(i + 1)}</span>
-                  <span>{layer.name}</span>
+                  {layer.name}
                 </li>
               )).reverse()}
             </ol>

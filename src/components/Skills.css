@@ -72,7 +72,7 @@
   height: 100%;
   background: none;
   --plate: clamp(220px, 22vw, 340px);
-  --scene-x: 38%;
+  --scene-x: 32%;
 }
 
 /* ---------- 3D scene ---------- */
@@ -144,10 +144,8 @@
   position: absolute;
   left: 10px;
   top: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: clamp(8px, 0.75vw, 11px);
-  letter-spacing: 0.18em;
-  color: rgba(10, 10, 11, 0.6);
+  font-size: clamp(9px, 0.95vw, 15px);
+  color: rgba(10, 10, 11, 0.75);
 }
 
 .craft-plate-index {
@@ -199,25 +197,33 @@
   translate: 0 -50%;
   flex-direction: column;
   gap: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 1.6rem;
 }
 
 .craft-nav-item {
   display: flex;
   gap: 10px;
   justify-content: flex-end;
-  color: rgba(10, 10, 11, 0.32);
+  color: rgba(10, 10, 11, 0.5);
   transition: color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .craft-nav-item.is-active {
-  color: var(--ink);
+  color: var(--accent);
   transform: translateX(-8px);
 }
 
-.craft-nav-item.is-active span:first-child {
-  color: var(--accent);
+/* ---------- Skill list ---------- */
+.craft-skills {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 52rem;
+  margin-top: 2.8rem;
+  font-size: 1.8rem;
+  line-height: 1.7;
+}
+
+.craft-skills li:not(:last-child)::after {
+  content: ',';
+  margin-right: 0.35em;
 }

@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import './App.css';
 import { LoaderProvider, useLoader } from './context/LoaderContext';
 import { usePreloader } from './hooks/usePreloader';
 import Preloader from './components/Preloader';
@@ -16,6 +15,7 @@ import Skills from './components/Skills';
 import Education from './components/Education';
 import Certifications from './components/Certifications';
 import Projects from './components/Projects';
+import Experience from './components/Experience';
 import Work from './components/Work';
 
 // Lazy load sub-routes for performance/Core Web Vitals
@@ -97,6 +97,7 @@ function PortfolioPage() {
         <Skills />
         <Marquee />
         <Education />
+        <Experience />
         <Certifications />
         <Projects />
         <Work />
@@ -114,9 +115,7 @@ function AppContent() {
         <div id="app-content">
           <SmoothScroll>
             <React.Suspense fallback={
-              <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center text-[#E4E4E7] font-mono">
-                <span className="animate-pulse tracking-widest uppercase text-sm">Loading Page...</span>
-              </div>
+              <div className="min-h-screen bg-[#f7f6f2]" aria-busy="true" />
             }>
               <Routes>
                 {/* Main Portfolio Route */}

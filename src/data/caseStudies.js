@@ -1,128 +1,180 @@
 // Hand-written case studies served at /projects/<slug>.
 // Plain data (no JSX) so the build-time prerenderer can read it as well as the React pages.
+// Facts come from each project's own README; keep them in step when a project changes.
+// Optional fields: github, live, image (a file in /public), code.
 
 export const CASE_STUDIES = {
   'erc4337-kit': {
     title: 'erc4337-kit',
-    subtitle: 'A Lightweight, Type-Safe TS/JS SDK for ERC-4337 Account Abstraction',
-    category: 'Developer Tooling / Web3',
-    seoTitle: 'erc4337-kit — SDK for ERC-4337 Account Abstraction | Atharva Baodhankar',
-    seoDescription: 'erc4337-kit is a lightweight, type-safe TypeScript/JavaScript SDK for ERC-4337 Account Abstraction. Easily assemble, sign, and send UserOperations. Built by Atharva Baodhankar.',
-    description: `Working with account abstraction smart contracts can be complex due to the multi-step process of constructing, signing, and gas-estimating UserOperations. 
+    subtitle: 'ERC-4337 account abstraction for React',
+    category: 'Developer Tooling',
+    lead: 'Gasless transactions, social login and smart accounts in a React app, from a single install.',
+    seoTitle: 'erc4337-kit — Account Abstraction for React | Atharva Baodhankar',
+    seoDescription: 'erc4337-kit is an npm package that adds ERC-4337 smart accounts, social login and gasless transactions to React apps with a provider and a few hooks. Built by Atharva Baodhankar.',
+    description: `Adding ERC-4337 to a React app normally means wiring together Privy, Permissionless, Pimlico, viem and wagmi, then writing around 200 lines of hooks to handle race conditions, gas estimation and paymaster sponsorship.
 
-erc4337-kit is a production-grade TypeScript/JavaScript SDK designed to streamline the implementation of ERC-4337. It wraps complex interactions with smart accounts, bundlers, and paymasters into intuitive, developer-friendly methods. 
+erc4337-kit wraps all of that in one provider and a handful of hooks. A user signs in with Google or email, gets a smart account, and sends transactions without holding any ETH.
 
-Whether you are building a custom smart contract wallet, setting up social logins, or implementing gas sponsorship (gasless transactions), erc4337-kit handles the cryptography, ABI encoding, and RPC communication under the hood.`,
+A command-line tool sets up a ready-to-run project for Vite, Next.js or Create React App, so the first gasless transaction doesn't start with a day of configuration.`,
     highlights: [
-      'Type-safe UserOperation construction and validation',
-      'Plug-and-play bundler client integration',
-      'Paymaster helper functions for sponsorship and gas payment in ERC-20 tokens',
-      'Extensive testing suite using local Hardhat/Anvil networks'
+      'Smart accounts created from a Google or email login',
+      'Sponsored transactions, single or batched, through one hook each',
+      'Hooks for balances, contract reads and block explorer links',
+      'A setup command for Vite, Next.js and Create React App',
     ],
-    technologies: ['TypeScript', 'Viem', 'Ethers.js', 'Solidity', 'ERC-4337', 'NPM', 'Node.js'],
+    technologies: ['React', 'viem', 'wagmi', 'Privy', 'Pimlico', 'Permissionless', 'ERC-4337'],
     github: 'https://github.com/atharvabaodhankar/erc4337-kit',
-    live: 'https://www.npmjs.com/package/erc4337-kit'
+    live: 'https://www.npmjs.com/package/erc4337-kit',
+    code: {
+      file: 'main.jsx',
+      text: `import { ChainProvider, polygonAmoy } from 'erc4337-kit'
+import App from './App.jsx'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <ChainProvider
+    privyAppId={import.meta.env.VITE_PRIVY_APP_ID}
+    chain={polygonAmoy}
+    rpcUrl={import.meta.env.VITE_RPC_URL}
+  >
+    <App />
+  </ChainProvider>,
+)`,
+    },
   },
   'chainvidya': {
     title: 'ChainVidya',
-    subtitle: 'Decentralized Peer-to-Peer Learning & Education Verification Platform',
-    category: 'Web3 / Education',
+    subtitle: 'Peer-to-peer learning with a record you can check',
+    category: 'Web3',
+    lead: 'A place for students to share notes and run study sessions, with proof of what each person contributed.',
     seoTitle: 'ChainVidya — Decentralized Peer-to-Peer Learning | Atharva Baodhankar',
-    seoDescription: 'ChainVidya is a decentralized peer-to-peer learning platform built on Ethereum and IPFS, featuring verifiable proof-of-knowledge tokens and academic credential sharing. Built by Atharva Baodhankar.',
-    description: `Traditional online learning environments are centralized, siloed, and fail to cryptographically verify peer study sessions or informal mentoring. 
+    seoDescription: 'ChainVidya is a decentralized peer-to-peer learning platform built on Ethereum and IPFS, with shared study material and proof-of-participation tokens. Built by Atharva Baodhankar.',
+    description: `Most of what students learn from each other, in study groups and informal mentoring, leaves no record.
 
-ChainVidya is a Web3-native learning platform designed to decentralize education. It allows students, tutors, and researchers to share study materials on IPFS, organize peer-to-peer study sessions, and issue digital proof-of-participation tokens.
+ChainVidya lets students, tutors and researchers share study material on IPFS, organise peer study sessions and issue proof-of-participation tokens.
 
-All knowledge contributions, study session completions, and peer reviews are recorded on-chain, creating a transparent, cryptographic resume for students and educators alike.`,
+Contributions, completed sessions and peer reviews are recorded on-chain, so a student can point to the work they did rather than just describe it.`,
     highlights: [
-      'IPFS-backed decentralized file sharing for academic notes',
-      'On-chain proof of participation & learning certificates',
-      'Gas-optimized smart contracts for study group organization',
-      'Smooth responsive frontend with Web3 wallet support'
+      'Study material stored on IPFS',
+      'Proof-of-participation tokens and learning certificates on-chain',
+      'Smart contracts for organising study groups',
+      'A responsive web app with wallet support',
     ],
     technologies: ['Solidity', 'Next.js', 'IPFS', 'Ethereum', 'Tailwind CSS', 'Hardhat'],
-    github: 'https://github.com/atharvabaodhankar/ChainVidya',
-    live: 'https://chainvidya.vercel.app'
   },
   'zeroleak': {
     title: 'ZeroLeak',
-    subtitle: 'Privacy-Focused Zero-Disclosure File Transfer & Storage Utility',
-    category: 'Security / Cryptography',
-    seoTitle: 'ZeroLeak — Privacy-Preserving File Transfer | Atharva Baodhankar',
-    seoDescription: 'ZeroLeak is a privacy-first file sharing utility leveraging client-side encryption and decentralized networks for secure, zero-leak file exchanges. Built by Atharva Baodhankar.',
-    description: `ZeroLeak is a utility designed for secure file transfer and decentralized storage. It utilizes client-side AES-256-GCM encryption to ensure files are fully encrypted before leaving the user's browser, preventing server-side administrators or intermediaries from viewing the contents.
+    subtitle: 'Exam papers nobody can open early',
+    category: 'Web3',
+    lead: 'An exam paper stays unreadable until the minute the exam starts, even to the people running it.',
+    seoTitle: 'ZeroLeak — Leak-Proof Exam Paper Distribution | Atharva Baodhankar',
+    seoDescription: 'ZeroLeak keeps exam papers unreadable until exam time using AES-256 encryption, Shamir’s Secret Sharing and Ethereum timelocks. Built by Atharva Baodhankar.',
+    description: `Exam papers leak because somebody always holds a readable copy. ZeroLeak is built so that nobody does, including the teacher who wrote the paper and the authority who scheduled it.
 
-Uploaded files are split, encrypted, and distributed across the decentralized IPFS network (via Web3.Storage/Filecoin). File recovery is managed through cryptographically verified access tokens, ensuring absolute file privacy and data sovereignty.`,
+The paper is encrypted in the teacher's browser with AES-256-GCM. That key is encrypted with a second key, which is split into shares using Shamir's Secret Sharing. The encrypted paper goes to IPFS; the encrypted key and the shares go to a smart contract on Ethereum's Sepolia testnet with an unlock time.
+
+At the scheduled minute the exam centre's browser collects the shares, rebuilds the key and decrypts the paper for printing.`,
     highlights: [
-      'End-to-end client-side encryption using Web Crypto API',
-      'Decentralized storage with IPFS and Filecoin integrations',
-      'Disposable access links with auto-expiry tokens',
-      'No registration or personal metadata collection'
+      'Encryption and decryption happen only in the browser',
+      'Keys are wiped from memory as soon as a paper is uploaded',
+      'The smart contract, not a person, enforces the unlock time',
+      'Separate roles for teachers, the authority and exam centres',
     ],
-    technologies: ['React', 'IPFS', 'Web Crypto API', 'Tailwind CSS', 'Vite'],
+    technologies: ['Solidity', 'Hardhat', 'React', 'Web Crypto API', 'IPFS', 'Shamir’s Secret Sharing'],
     github: 'https://github.com/atharvabaodhankar/ZeroLeak',
-    live: 'https://zeroleak.vercel.app'
+    live: 'https://zero-leak.vercel.app',
+    image: '/shots/zeroleak.webp',
   },
   'roadsense': {
     title: 'RoadSense',
-    subtitle: 'Decentralized Crowdsourced Road Quality Mapping & Reward System',
-    category: 'IoT / Web3 / Mobile',
+    subtitle: 'Road quality, mapped by the people driving on it',
+    category: 'Web3',
+    lead: 'Phones feel every pothole. RoadSense turns that into a map of which roads need repair.',
     seoTitle: 'RoadSense — Crowdsourced Road Quality Mapping | Atharva Baodhankar',
-    seoDescription: 'RoadSense maps urban road conditions by analyzing crowdsourced telemetry data and incentivizes drivers with Web3 rewards. Built by Atharva Baodhankar.',
-    description: `Local municipalities often struggle to map potholes and evaluate road conditions in real-time, resulting in delayed repairs and vehicle damage.
+    seoDescription: 'RoadSense maps road conditions from crowdsourced phone sensor data and rewards the drivers who contribute. Built by Atharva Baodhankar.',
+    description: `Cities often find out about potholes late, after the damage is done.
 
-RoadSense leverages crowdsourced mobile telemetry (accelerometer, gyroscope, GPS) to classify road quality. The application tracks vibration metrics as users drive, maps pothole clusters, and uploads the analyzed data to a public dashboard. 
+RoadSense uses a phone's accelerometer, gyroscope and GPS to judge road quality while someone drives. It groups the rough spots and puts them on a public map.
 
-To encourage participation, drivers are rewarded with Web3 tokens via an Ethereum smart contract when submitting validated road quality reports.`,
+Drivers who submit validated reports are rewarded with tokens through an Ethereum smart contract.`,
     highlights: [
-      'Mobile telemetry analysis for pothole and bumper detection',
-      'Dynamic mapping visualization using Leaflet and OpenStreetMap',
-      'Token reward smart contracts with anti-spam telemetry validation',
-      'Sleek analytical admin dashboard for municipal insights'
+      'Pothole and bump detection from phone sensors',
+      'Live map built with Leaflet and OpenStreetMap',
+      'Token rewards, with checks against spam reports',
+      'A dashboard for city teams',
     ],
-    technologies: ['React Native', 'Leaflet.js', 'Solidity', 'Web3', 'Node.js', 'Firebase'],
-    github: 'https://github.com/atharvabaodhankar/RoadSense',
-    live: 'https://roadsense.vercel.app'
+    technologies: ['React Native', 'Leaflet', 'Solidity', 'Node.js', 'Firebase'],
   },
   'plugmail': {
     title: 'PlugMail',
-    subtitle: 'Web3-Native Email Client with Wallet Authentication & Encrypted Delivery',
-    category: 'Web3 / Communication',
-    seoTitle: 'PlugMail — Web3-Native Encrypted Email | Atharva Baodhankar',
-    seoDescription: 'PlugMail connects standard email protocols to Web3 wallets, offering end-to-end encrypted mail delivery using public key cryptography. Built by Atharva Baodhankar.',
-    description: `Standard email platforms lack native integration with cryptographic wallets and do not support end-to-end encryption by default.
+    subtitle: 'An email API that sends from your own Gmail',
+    category: 'Developer Tooling',
+    lead: 'Connect a Gmail account, make one API call, and your app can send email.',
+    seoTitle: 'PlugMail — Email API for Developers | Atharva Baodhankar',
+    seoDescription: 'PlugMail is an email platform for developers: send transactional email from your own Gmail through a simple REST API, with templates and analytics. Built by Atharva Baodhankar.',
+    description: `Small projects need to send a welcome email or a one-time code long before they need a full email provider. PlugMail gets them there with a Gmail account and a REST API.
 
-PlugMail bridges this gap by offering a Web3-native email experience. Users log in securely with their Ethereum wallets (MetaMask/WalletConnect), which derive cryptographic keypairs. 
+You connect Gmail with an app password, generate an API key and call one endpoint with a template name and its variables. PlugMail fills in the template, sends the message and logs the result.
 
-Emails sent between PlugMail users are automatically encrypted using the recipient's public key before delivery, ensuring that only the intended recipient can read the message, all while maintaining compatibility with legacy SMTP/IMAP configurations.`,
+It's aimed at students, indie developers and early startups who would rather not think about SMTP.`,
     highlights: [
-      'Ethereum wallet authentication (SIWE - Sign-In with Ethereum)',
-      'End-to-end encryption using PGP / public key cryptography',
-      'Legacy mail server bridge (SMTP/IMAP integrations)',
-      'Clean, glassmorphic UI matching modern email app design'
+      'One endpoint for sending, usable from any language',
+      'Reusable templates with variables and a live preview',
+      'API keys you can create, track and revoke',
+      'A dashboard of what was sent and what failed',
     ],
-    technologies: ['React', 'Node.js', 'Sign-In with Ethereum', 'PGP', 'Socket.io', 'Tailwind CSS'],
+    technologies: ['React', 'Node.js', 'Express', 'Firebase', 'Nodemailer', 'Tailwind CSS'],
     github: 'https://github.com/atharvabaodhankar/PlugMail',
-    live: 'https://plugmail.vercel.app'
-  }
+    live: 'https://plugmail.me',
+    image: '/shots/plugmail.webp',
+  },
 };
 
-// ZKredential has its own bespoke page (ZKredential.jsx); this is its search/preview summary.
 export const ZKREDENTIAL = {
   title: 'ZKredential',
-  subtitle: 'Decentralized Academic Credentials with Zero-Knowledge Proofs',
-  category: 'Web3 / Zero-Knowledge',
+  subtitle: 'Academic credentials checked with zero-knowledge proofs',
+  category: 'Web3',
+  lead: 'Prove your grades clear the bar without showing anyone your grades.',
   seoTitle: 'ZKredential — Zero-Knowledge Academic Credentials | Atharva Baodhankar',
   seoDescription: 'ZKredential verifies academic credentials with zero-knowledge proofs (Circom, Groth16) and ERC-5192 soulbound NFTs on Polygon. Top 15 at the Velora 1.0 hackathon.',
-  description: `Paper and PDF degrees are easy to forge and slow to verify, and sharing a transcript exposes far more personal data than a recruiter needs.
+  description: `Paper and PDF degrees are easy to forge and slow to check. Sharing a transcript has the opposite problem: it reveals far more than an employer asked for.
 
-ZKredential combines zero-knowledge proofs with non-transferable Soulbound NFTs (ERC-5192) so a graduate can prove a claim, such as degree completion, without revealing their name, ID or grades. Universities sign and mint credentials on Polygon Amoy; students generate a Groth16 proof client-side in under 3 seconds; verifiers check it against the university's public key hash.`,
+With ZKredential, an institution registers a hash of the certificate on Polygon's Amoy testnet as a soulbound NFT, one that can't be transferred or sold. The student then generates a proof that they hold the matching certificate and that their CGPA is at or above a given threshold.
+
+The verifier learns only that the claim is true. The exact CGPA, student ID, degree code and graduation year stay with the student.`,
   highlights: [
-    'Custom Circom circuits with Groth16 proofs generated client-side via SnarkJS',
-    'ERC-5192 soulbound credential NFTs on Polygon Amoy',
-    'Verification in under 3 seconds with zero personal data disclosed',
-    'Top 15 of 100+ projects at the Velora 1.0 hackathon',
+    'Top 15 of more than 100 projects at the Velora 1.0 hackathon',
+    'Proofs generated in about 2 to 5 seconds, with a 904-constraint circuit',
+    '1,000 test verifications of a credential on Amoy, all successful, at 256 ms on average',
+    'QR codes for checking a credential from a phone',
   ],
-  technologies: ['Circom', 'Groth16', 'Solidity', 'ERC-5192', 'Polygon Amoy', 'SnarkJS', 'React', 'Hardhat', 'IPFS'],
+  technologies: ['Circom', 'Groth16', 'snarkjs', 'Solidity', 'ERC-5192', 'Polygon Amoy', 'Next.js', 'Hardhat'],
   github: 'https://github.com/atharvabaodhankar/ZKredential',
+  code: {
+    file: 'credential_verifier.circom',
+    text: `template CredentialVerifier() {
+    signal input studentId;
+    signal input institutionId;
+    signal input degreeCode;
+    signal input graduationYear;
+    signal input cgpaScaled;
+
+    signal input certificateHash;
+    signal input minimumCgpa;
+
+    component hash = Poseidon(5);
+    hash.inputs[0] <== studentId;
+    hash.inputs[1] <== institutionId;
+    hash.inputs[2] <== degreeCode;
+    hash.inputs[3] <== graduationYear;
+    hash.inputs[4] <== cgpaScaled;
+
+    hash.out === certificateHash;
+
+    component cgpaCheck = GreaterEqThan(64);
+    cgpaCheck.in[0] <== cgpaScaled;
+    cgpaCheck.in[1] <== minimumCgpa;
+
+    cgpaCheck.out === 1;
+}`,
+  },
 };

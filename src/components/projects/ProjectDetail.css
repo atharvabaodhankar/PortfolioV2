@@ -1,0 +1,285 @@
+/* Project pages and the 404: ink on paper, with the screenshot as a print */
+
+.pj {
+  --ink: #0a0a0b;
+  --muted: #5a574f;
+  --accent: #d9381e;
+  --gutter: 4vw;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #f7f6f2;
+  color: var(--ink);
+}
+
+.pj-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2.4rem;
+  padding: 12rem var(--gutter) 8rem;
+}
+
+.pj-wait h1 {
+  font-size: clamp(4.4rem, 9vw, 13rem);
+  line-height: 0.95;
+}
+
+.pj-wait p {
+  max-width: 46ch;
+  font-size: 1.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Title ---------- */
+.pj-head {
+  padding: clamp(12rem, 17vh, 18rem) var(--gutter) 0;
+}
+
+/* Long names shrink to fit the line; short ones fill it */
+.pj-title {
+  font-size: min(17vw, calc(158vw / var(--chars)), 30rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-left: -0.04em;
+  padding-bottom: 0.08em;
+}
+
+.pj-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 3rem 6rem;
+  margin-top: clamp(2.4rem, 4vh, 4.8rem);
+}
+
+.pj-lead {
+  max-width: 28ch;
+  font-size: clamp(2.1rem, 2.2vw, 3.4rem);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.pj-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.pj-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 5.2rem;
+  padding: 0 2.6rem;
+  border: 1px solid var(--ink);
+  font-size: 1.7rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.pj-link:hover {
+  background: var(--ink);
+  color: #f4f1ea;
+}
+
+.pj-link-solid {
+  background: var(--ink);
+  color: #f4f1ea;
+}
+
+.pj-link-solid:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pj :is(a, button, pre):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ---------- The print ---------- */
+.pj-figure {
+  margin: clamp(5rem, 8vh, 9rem) auto 0;
+  padding: 0 var(--gutter);
+}
+
+.pj-sheet {
+  padding: clamp(0.8rem, 1.2vw, 2rem);
+  background: #fffefb;
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.12), 0 4rem 8rem -4rem rgba(40, 32, 20, 0.45);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.pj-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+}
+
+.pj-sheet-code {
+  padding: clamp(2.4rem, 4vw, 7rem);
+  background: var(--ink);
+  color: #f4f1ea;
+}
+
+.pj-file {
+  margin-bottom: 2.4rem;
+  font-size: 1.5rem;
+  color: rgba(244, 241, 234, 0.6);
+}
+
+.pj-sheet-code pre {
+  overflow-x: auto;
+  outline-offset: 8px;
+}
+
+.pj-sheet-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.25rem, 1.35vw, 2.1rem);
+  line-height: 1.6;
+}
+
+.pj-extra {
+  margin: 0 var(--gutter) 14rem;
+}
+
+/* ---------- Story ---------- */
+.pj-body {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 6rem clamp(4rem, 8vw, 14rem);
+  padding: clamp(8rem, 15vh, 16rem) var(--gutter);
+}
+
+.pj-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2.8rem;
+  align-self: start;
+  position: sticky;
+  top: 12rem;
+}
+
+.pj-facts dt {
+  font-size: 1.5rem;
+  color: var(--muted);
+}
+
+.pj-facts dd {
+  margin-top: 0.4rem;
+  max-width: 30ch;
+  font-size: 1.9rem;
+  line-height: 1.5;
+}
+
+.pj-story {
+  max-width: 38em;
+  font-size: clamp(1.8rem, 1.4vw, 2.2rem);
+}
+
+.pj-story p,
+.pj-story li {
+  font-size: inherit;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.pj-story p + p {
+  margin-top: 1.4em;
+}
+
+.pj-story h2 {
+  margin: 7rem 0 2.4rem;
+  font-size: clamp(3.6rem, 4vw, 6rem);
+  line-height: 1;
+}
+
+.pj-story li {
+  padding: 1.6rem 0;
+  border-top: 1px solid rgba(10, 10, 11, 0.16);
+}
+
+/* ---------- Next project ---------- */
+.pj-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 4rem;
+  min-height: 46rem;
+  padding: 9rem var(--gutter);
+  background: var(--accent);
+  color: #fff;
+}
+
+.pj-next-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  min-width: 0;
+  font-size: 1.8rem;
+}
+
+.pj-next-name {
+  font-size: min(11vw, calc(118vw / var(--chars)), 20rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform-origin: 0 100%;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pj-next-link:hover .pj-next-name {
+  transform: translateX(2vw);
+}
+
+.pj-next-lead {
+  max-width: 46ch;
+  font-size: 2rem;
+  line-height: 1.45;
+}
+
+.pj-all {
+  flex-shrink: 0;
+  padding: 0.6rem 0;
+  font-size: 1.8rem;
+  border-bottom: 1px solid currentColor;
+}
+
+.pj-next :is(a):focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 767px) {
+  .pj {
+    --gutter: 2rem;
+  }
+
+  .pj-intro,
+  .pj-next {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pj-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pj-facts {
+    position: static;
+  }
+
+  .pj-next {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-next-name {
+    transition: none;
+  }
+}

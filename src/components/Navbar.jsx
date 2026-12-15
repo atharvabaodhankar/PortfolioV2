@@ -69,14 +69,27 @@ const Navbar = () => {
   };
 
   // Scroll when the section is on this page, otherwise play the page transition to it
-  const handleLinkClick = (e, href) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const goTo = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return false;
     e.preventDefault();
-    toggleNav();
     const [path, id] = href.split('#');
     if (path === pathname) window.lenis?.scrollTo(id ? `#${id}` : 0, { duration: 1.6 });
     else startTransition(href);
+    return true;
   };
+
+  const handleLinkClick = (e, href) => {
+    if (goTo(e, href)) toggleNav();
+  };
+
+  const handleLogoClick = (e) => goTo(e, '/');
+
+  useEffect(() => {
+    if (!navActive) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setNavActive(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navActive]);
 
   useEffect(() => {
     let lastScroll = 0;
@@ -260,18 +273,23 @@ const Navbar = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 3vw',
-          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          backgroundColor: pathname === '/' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(247, 246, 242, 0.92)',
           backdropFilter: 'blur(10px)',
           transition: 'transform 0.3s ease-in-out',
           transform: 'translate3d(0, 0, 0)'
         }}
       >
         <div className="logo">
-          <a href="/#hero" className="font-arsenica text-3xl text-black font-semibold">ATHARVA</a>
+          <a href="/" onClick={handleLogoClick} aria-label="Atharva, home page" className="font-arsenica text-3xl text-black font-semibold">ATHARVA</a>
         </div>
-        <div className="menu text-2xl cursor-pointer text-black font-medium" onClick={toggleNav}>
+        <button
+          type="button"
+          className="menu text-2xl cursor-pointer text-black font-medium"
+          aria-expanded={navActive}
+          onClick={toggleNav}
+        >
           Menu
-        </div>
+        </button>
       </div>
 
       <div 
@@ -292,7 +310,9 @@ const Navbar = () => {
           {/* Noise Overlay would go here as CSS pseudo-element or div */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iMC42NSIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC40Ii8+PC9zdmc+')]"></div>
 
-          <div 
+          <button
+            type="button"
+            aria-label="Close menu"
             ref={closeBtnRef}
             className="nav-close-trigger absolute top-6 left-6 md:left-auto md:right-12 md:top-10 w-14 h-14 md:w-16 md:h-16 rounded-full border border-white/20 flex items-center justify-center cursor-pointer group hover:bg-white hover:scale-110 transition-all duration-300 z-50 backdrop-blur-sm"
             data-cursor-hide
@@ -316,7 +336,7 @@ const Navbar = () => {
             }}
           >
             <X strokeWidth={1.5} className="text-white group-hover:text-black w-6 h-6 md:w-8 md:h-8 transition-colors duration-300" />
-          </div>
+          </button>
 
           <div className="flex flex-col space-y-0 md:space-y-12">
             {Object.keys(contentMap).map((key, index) => (
