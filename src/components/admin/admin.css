@@ -1,0 +1,621 @@
+/* Admin panel: the site's paper, ink and green, with the size and calm of a tool. */
+.adm {
+  --ink: #0a0a0b;
+  --green: #006b45;
+  --red: #b3261e;
+  --muted: #55555a;
+  --line: rgba(10, 10, 11, 0.16);
+  --edge: clamp(2rem, 4vw, 6rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.adm :is(a, button, input, textarea, summary, pre):focus-visible,
+.adm-upload:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.adm button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ---------- Bar ---------- */
+.adm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--edge);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-bar nav,
+.adm-bar-end {
+  display: flex;
+  gap: 2.8rem;
+}
+
+.adm-bar :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 6.4rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.adm-bar :is(a, button):hover,
+.adm-bar a.active {
+  color: var(--ink);
+}
+
+.adm-bar a.active {
+  font-weight: 600;
+  box-shadow: inset 0 -3px var(--green);
+}
+
+.adm-main {
+  max-width: 124rem;
+  margin: 0 auto;
+  padding: clamp(3.2rem, 5vw, 6rem) var(--edge) 16rem;
+}
+
+/* ---------- Shared pieces ---------- */
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem 4rem;
+  margin-bottom: 3.2rem;
+}
+
+.adm h1 {
+  font-size: clamp(4rem, 5vw, 6.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.adm-head > a:not(.adm-btn),
+.adm-login a {
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.8rem;
+  padding: 0 2.2rem;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.adm-btn-solid {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.adm-btn-danger {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.adm-btn:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+
+.adm-btn:disabled {
+  opacity: 0.45;
+}
+
+.adm-actions,
+.adm-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 1.6rem;
+}
+
+.adm-pair > .adm-field {
+  flex: 1 1 16rem;
+}
+
+.adm-hint {
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.adm-loading {
+  color: var(--muted);
+}
+
+.adm-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 2.4rem;
+  margin: 2rem 0;
+  padding: 1.4rem 1.8rem;
+  border: 1px solid var(--red);
+}
+
+.adm-problem p,
+.adm-error {
+  color: var(--red);
+}
+
+.adm-note p {
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(10rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: calc(100vw - 2 * var(--edge));
+  padding: 1.4rem 2rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- Fields ---------- */
+.adm-fields {
+  display: grid;
+  gap: 2.4rem;
+  min-width: 0;
+}
+
+.adm-field {
+  display: block;
+  min-width: 0;
+}
+
+.adm-label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.adm-field .adm-hint {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+.adm-field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 1rem 1.4rem;
+  border: 1px solid #8a8a90;
+  border-radius: 0;
+  background: #fff;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.adm-field textarea {
+  resize: vertical;
+  field-sizing: content;
+}
+
+.adm-field textarea.adm-code {
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+
+.adm-check {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 4.4rem;
+  cursor: pointer;
+}
+
+.adm-check input {
+  width: 2.2rem;
+  height: 2.2rem;
+  accent-color: var(--green);
+}
+
+/* ---------- Lists ---------- */
+.adm-section + .adm-section {
+  margin-top: 6.4rem;
+}
+
+.adm-section h2 {
+  font-size: 2.2rem;
+  font-weight: 600;
+}
+
+.adm-section > .adm-hint {
+  margin: 0.4rem 0 1.6rem;
+}
+
+.adm-section > h2 + .adm-rows {
+  margin-top: 1.6rem;
+}
+
+.adm-divider {
+  margin: 2.8rem 0 1rem;
+  color: var(--muted);
+  font-size: 1.5rem;
+}
+
+.adm-rows {
+  border-top: 1px solid var(--line);
+}
+
+.adm-row {
+  display: grid;
+  grid-template-columns: 2.4rem 11.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.adm-row[draggable='true'] {
+  cursor: grab;
+}
+
+.adm-row-plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.adm-row.is-dragged {
+  opacity: 0.4;
+}
+
+.adm-place {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  padding: 0.8rem 0.8rem 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.adm-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.adm-row-text :is(a, button) {
+  font-size: 1.8rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.adm-row-text :is(a, button):hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+.adm-row-text p {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 1.5rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-row-tools {
+  display: flex;
+  align-items: center;
+}
+
+.adm-row-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.4rem;
+  min-height: 4.4rem;
+}
+
+.adm-row-tools button:hover:not(:disabled) {
+  color: var(--green);
+}
+
+.adm-row-tools button:disabled {
+  opacity: 0.25;
+}
+
+.adm-row-tools svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.adm-row-tools .adm-row-toggle {
+  justify-content: flex-end;
+  width: 11rem;
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+/* ---------- Save bar ---------- */
+.adm-publish {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 1.6rem;
+  padding: 1.4rem max(var(--edge), calc((100vw - 124rem) / 2 + var(--edge)));
+  padding-bottom: calc(1.4rem + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+.adm-publish p {
+  margin-right: auto;
+}
+
+.adm-delete {
+  min-height: 4.8rem;
+  margin-left: auto;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+/* ---------- Editor ---------- */
+.adm-editor-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42rem);
+  gap: clamp(3.2rem, 5vw, 8rem);
+  align-items: start;
+}
+
+.adm-side {
+  position: sticky;
+  top: 9.6rem;
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.adm-preview {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 4 / 3;
+  padding: 2.4rem 2.4rem 0;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--type);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.adm-preview-name {
+  font-size: 4.4rem;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.adm-preview-lead {
+  margin: 1rem 0 2rem;
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.adm-preview :is(img, pre) {
+  flex: 1 0 12rem;
+  width: 86%;
+  min-height: 0;
+  margin-left: auto;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.adm-preview pre {
+  padding: 1.6rem;
+  overflow: hidden;
+  background: #0a0a0b;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.adm-upload {
+  position: relative;
+  cursor: pointer;
+}
+
+.adm-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.adm-color {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr);
+  gap: 1.2rem;
+}
+
+.adm-color > input {
+  width: 4.8rem;
+  height: 4.8rem;
+  margin-top: 3rem;
+  padding: 0;
+  border: 1px solid #8a8a90;
+  cursor: pointer;
+}
+
+.adm-color > input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.adm-color > input::-webkit-color-swatch {
+  border: 0;
+}
+
+.adm-more {
+  border-top: 1px solid var(--line);
+}
+
+.adm-more summary {
+  padding: 1.4rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-more .adm-field {
+  margin-bottom: 2.4rem;
+}
+
+/* ---------- Skills ---------- */
+.adm-layers {
+  margin-top: 3.2rem;
+}
+
+.adm-layers form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.6rem;
+  align-items: end;
+  padding: 2.4rem 0;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Setup, sign in, dialogs ---------- */
+.adm-setup {
+  max-width: 72rem;
+}
+
+.adm-setup > p {
+  margin-top: 1.6rem;
+  font-size: 1.7rem;
+  line-height: 1.6;
+}
+
+.adm-setup pre {
+  margin-top: 2.4rem;
+  padding: 2rem;
+  overflow-x: auto;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.4rem;
+}
+
+.adm-setup .adm-actions {
+  margin-top: 2.4rem;
+}
+
+.adm-login {
+  display: grid;
+  place-items: center;
+  padding: 4rem 2rem;
+}
+
+.adm-login form {
+  display: grid;
+  gap: 2.4rem;
+  width: min(100%, 40rem);
+}
+
+.adm-dialog {
+  width: min(60rem, calc(100vw - 3.2rem));
+  max-height: calc(100dvh - 3.2rem);
+  margin: auto;
+  padding: clamp(2.4rem, 4vw, 4rem);
+  overflow-y: auto;
+  background: #fff;
+  color: var(--ink);
+}
+
+.adm-dialog::backdrop {
+  background: rgba(10, 10, 11, 0.6);
+}
+
+.adm-dialog h2 {
+  margin-bottom: 2rem;
+  font-size: 3.6rem;
+  line-height: 1.1;
+}
+
+.adm-dialog > p + .adm-actions {
+  margin-top: 2.4rem;
+}
+
+@media (max-width: 900px) {
+  .adm-editor-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-side {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .adm-bar {
+    flex-direction: column-reverse;
+  }
+
+  .adm-bar nav,
+  .adm-bar-end {
+    justify-content: space-between;
+  }
+
+  .adm-bar :is(a, button) {
+    min-height: 4.8rem;
+  }
+
+  .adm-row {
+    grid-template-columns: 2rem 7.2rem minmax(0, 1fr);
+    gap: 0.4rem 1.4rem;
+  }
+
+  .adm-row-plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-row-text p {
+    white-space: normal;
+  }
+
+  .adm-row-tools {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .adm-layers form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-layers .adm-btn {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-btn {
+    transition: none;
+  }
+}

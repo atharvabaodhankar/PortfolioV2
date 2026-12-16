@@ -5,7 +5,7 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 import TransitionLink from './TransitionLink';
 import { refreshInOrder } from '../lib/scrollOrder';
 import { projectImage } from '../lib/projectImage';
-import { SHOWCASE_PROJECTS, useProjects } from '../lib/projects';
+import { useProjects } from '../lib/projects';
 import { SHEETS } from '../data/showcase';
 import { projectColors } from '../data/projectColors';
 import './Projects.css';
@@ -15,15 +15,24 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /*
  * Selected Works — a stack of full-screen sheets. Each project covers the one before it, which
  * tips back and shrinks underneath. The stacking is plain position: sticky, so nothing is pinned
- * and the page still works if scripts are slow. Which projects appear is set in data/showcase.js.
+ * and the page still works if scripts are slow. Which projects appear is set in the admin panel.
  */
 
-const STACK = SHOWCASE_PROJECTS.slice(0, SHEETS);
-const PAIR = SHOWCASE_PROJECTS.slice(SHEETS);
+const Print = ({ project }) =>
+  project.image ? (
+    <img {...projectImage(project.image, 1600)} alt="" decoding="async" loading="lazy" />
+  ) : (
+    <pre className="works-code" aria-hidden="true">
+      {project.code?.text ?? project.name}
+    </pre>
+  );
 
 export default function Projects() {
   const sectionRef = useRef(null);
-  const { projects, loading, error } = useProjects();
+  const { projects, showcase, loading, error } = useProjects();
+  const stack = showcase.slice(0, SHEETS);
+  const pair = showcase.slice(SHEETS);
+  const order = showcase.map((p) => p.slug).join();
 
   useGSAP(
     () => {
@@ -57,7 +66,7 @@ export default function Projects() {
       refreshInOrder();
       return () => mm.revert();
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [order], revertOnUpdate: true }
   );
 
   return (
@@ -69,12 +78,12 @@ export default function Projects() {
       </header>
 
       <ol className="works-stack">
-        {STACK.map((project) => (
+        {stack.map((project) => (
           <li key={project.slug} className="works-slot">
             <TransitionLink
               to={`/projects/${project.slug}`}
               className="works-sheet"
-              style={projectColors(project.slug)}
+              style={projectColors(project.color)}
             >
               <h3 className="works-name font-arsenica" style={{ '--chars': project.name.length }}>
                 {project.name}
@@ -85,30 +94,26 @@ export default function Projects() {
                 <span className="works-open">See the project</span>
               </div>
               <div className="works-print">
-                {project.image ? (
-                  <img {...projectImage(project.image, 1600)} alt="" decoding="async" loading="lazy" />
-                ) : (
-                  <pre className="works-code" aria-hidden="true">
-                    {project.code.text}
-                  </pre>
-                )}
+                <Print project={project} />
               </div>
             </TransitionLink>
           </li>
         ))}
       </ol>
 
-      <ul className="works-pair">
-        {PAIR.map((project) => (
-          <li key={project.slug}>
-            <TransitionLink to={`/projects/${project.slug}`}>
-              <img src={project.image} alt="" width="1800" height="1013" decoding="async" loading="lazy" />
-              <h3 className="font-arsenica">{project.name}</h3>
-              <p>{project.lead}</p>
-            </TransitionLink>
-          </li>
-        ))}
-      </ul>
+      {pair.length > 0 && (
+        <ul className="works-pair">
+          {pair.map((project) => (
+            <li key={project.slug}>
+              <TransitionLink to={`/projects/${project.slug}`}>
+                <Print project={project} />
+                <h3 className="font-arsenica">{project.name}</h3>
+                <p>{project.lead}</p>
+              </TransitionLink>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <TransitionLink to="/projects" className="works-all">
         <span className="font-arsenica">Everything else</span>

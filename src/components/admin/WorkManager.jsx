@@ -1,284 +1,179 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabaseClient';
-import { Plus, Edit2, Trash2, X, Briefcase } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { deleteWork, loadWork, saveWork, saveWorkOrder } from '../../lib/admin';
+import { DeleteDialog, Dialog, Field, Loading, Problem } from './ui';
 
+const BLANK = { company: '', position: '', description: '', start_date: '', end_date: '', is_current: false };
+
+const month = (date) =>
+  date ? new Date(date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+const period = (job) => [month(job.start_date), job.is_current ? 'now' : month(job.end_date)].filter(Boolean).join(' to ');
+
+/** "Where I’ve worked" on the home page. The section stays hidden while this list is empty. */
 export default function WorkManager() {
-  const [workExperience, setWorkExperience] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({
-    company: '',
-    position: '',
-    description: '',
-    start_date: '',
-    end_date: '',
-    is_current: false,
-    display_order: 0,
-  });
+  const notify = useOutletContext();
+  const [jobs, setJobs] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+
+  const load = useCallback(
+    () =>
+      loadWork().then(
+        (rows) => {
+          setJobs(rows);
+          setError('');
+        },
+        (err) => setError(err.message)
+      ),
+    []
+  );
 
   useEffect(() => {
-    fetchWork();
-  }, []);
+    load();
+  }, [load]);
 
-  const fetchWork = async () => {
+  const work = async (action, done) => {
+    setBusy(true);
+    setError('');
     try {
-      const { data, error } = await supabase
-        .from('work_experience')
-        .select('*')
-        .order('display_order', { ascending: true });
-
-      if (error) throw error;
-      setWorkExperience(data || []);
-    } catch (error) {
-      console.error('Error fetching work experience:', error);
-    } finally {
-      setLoading(false);
+      await action();
+      await load();
+      setEditing(null);
+      notify(done);
+    } catch (err) {
+      setError(err.message);
     }
+    setDeleting(null);
+    setBusy(false);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  if (!jobs) return error ? <Problem onRetry={load}>Your work history didn’t load: {error}</Problem> : <Loading />;
 
-    try {
-      if (editingId) {
-        const { error } = await supabase
-          .from('work_experience')
-          .update(formData)
-          .eq('id', editingId);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('work_experience')
-          .insert([formData]);
-        if (error) throw error;
-      }
-
-      resetForm();
-      fetchWork();
-    } catch (error) {
-      alert('Error saving work experience: ' + error.message);
-    }
+  const swap = (i, j) => {
+    const next = [...jobs];
+    [next[i], next[j]] = [next[j], next[i]];
+    work(() => saveWorkOrder(next), 'The new order is live.');
   };
-
-  const handleEdit = (work) => {
-    setFormData(work);
-    setEditingId(work.id);
-    setShowForm(true);
+  const open = (job) => {
+    setError('');
+    setEditing(job);
   };
-
-  const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this work experience?')) return;
-
-    try {
-      const { error } = await supabase
-        .from('work_experience')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-      fetchWork();
-    } catch (error) {
-      alert('Error deleting work experience: ' + error.message);
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      company: '',
-      position: '',
-      description: '',
-      start_date: '',
-      end_date: '',
-      is_current: false,
-      display_order: 0,
-    });
-    setEditingId(null);
-    setShowForm(false);
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="inline-block w-8 h-8 border-4 border-black border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  const end = Math.max(0, ...jobs.map((job) => job.display_order)) + 1;
+  const set = (name) => (e) => setEditing((job) => ({ ...job, [name]: e.target.value }));
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-4xl font-arsenica mb-2">Work Experience</h1>
-          <p className="text-lg text-gray-600">Manage your work history</p>
-        </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Add Experience
+    <>
+      <div className="adm-head">
+        <h1 className="font-arsenica">Work history</h1>
+        <button type="button" className="adm-btn adm-btn-solid" onClick={() => open({ ...BLANK, display_order: end })}>
+          Add a job
         </button>
       </div>
+      {error && !editing && <Problem>That didn’t save: {error}</Problem>}
 
-      {/* Form Modal */}
-      {showForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-arsenica">
-                {editingId ? 'Edit Experience' : 'Add New Experience'}
-              </h2>
-              <button onClick={resetForm} className="text-gray-500 hover:text-black">
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-base font-medium mb-1">Company *</label>
-                <input
-                  type="text"
-                  value={formData.company}
-                  onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                  required
-                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                />
+      {jobs.length === 0 ? (
+        <p className="adm-hint">Nothing here yet, so the home page leaves this section out. It appears with your first job.</p>
+      ) : (
+        <ol className="adm-rows">
+          {jobs.map((job, i) => (
+            <li key={job.id} className="adm-row adm-row-plain">
+              <div className="adm-row-text">
+                <button type="button" onClick={() => open(job)}>
+                  {job.company}
+                </button>
+                <p>{[job.position, period(job)].filter(Boolean).join(', ')}</p>
               </div>
-
-              <div>
-                <label className="block text-base font-medium mb-1">Position *</label>
-                <input
-                  type="text"
-                  value={formData.position}
-                  onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                  required
-                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-base font-medium mb-1">Description</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows={3}
-                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-base font-medium mb-1">Start Date</label>
-                  <input
-                    type="date"
-                    value={formData.start_date}
-                    onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-base font-medium mb-1">End Date</label>
-                  <input
-                    type="date"
-                    value={formData.end_date}
-                    onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-                    disabled={formData.is_current}
-                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none disabled:bg-gray-100"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="current"
-                  checked={formData.is_current}
-                  onChange={(e) => setFormData({ ...formData, is_current: e.target.checked, end_date: e.target.checked ? '' : formData.end_date })}
-                  className="w-4 h-4"
-                />
-                <label htmlFor="current" className="text-base">Currently working here</label>
-              </div>
-
-              <div>
-                <label className="block text-base font-medium mb-1">Display Order</label>
-                <input
-                  type="number"
-                  value={formData.display_order}
-                  onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-black focus:outline-none"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
-                >
-                  Save Experience
+              <div className="adm-row-tools">
+                <button type="button" aria-label={`Move ${job.company} up`} disabled={busy || i === 0} onClick={() => swap(i, i - 1)}>
+                  <ArrowUp aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={resetForm}
-                  className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100"
+                  aria-label={`Move ${job.company} down`}
+                  disabled={busy || i === jobs.length - 1}
+                  onClick={() => swap(i, i + 1)}
                 >
-                  Cancel
+                  <ArrowDown aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="adm-row-toggle"
+                  aria-label={`Delete ${job.company}`}
+                  onClick={() => setDeleting(job)}
+                >
+                  Delete
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
+            </li>
+          ))}
+        </ol>
       )}
 
-      {/* Work List */}
-      <div className="space-y-4">
-        {workExperience.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-lg border-2 border-gray-200">
-            <Briefcase className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-            <h3 className="text-xl font-medium text-gray-600 mb-2">No work experience yet</h3>
-            <p className="text-gray-500 mb-4">Add your first work experience</p>
-            <button
-              onClick={() => setShowForm(true)}
-              className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
-            >
-              Add Experience
-            </button>
-          </div>
-        ) : (
-          workExperience.map((work) => (
-            <div key={work.id} className="bg-white p-6 rounded-lg border-2 border-black">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold mb-1">{work.position}</h3>
-                  <p className="text-lg text-gray-600 mb-2">{work.company}</p>
-                  {work.description && (
-                    <p className="text-base text-gray-700 mb-3">{work.description}</p>
-                  )}
-                  <p className="text-sm text-gray-500">
-                    {work.start_date && new Date(work.start_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                    {' - '}
-                    {work.is_current ? 'Present' : work.end_date ? new Date(work.end_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'N/A'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleEdit(work)}
-                    className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                  >
-                    <Edit2 className="w-5 h-5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(work.id)}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
+      {editing && (
+        <Dialog title={editing.id ? 'Edit job' : 'New job'} onClose={() => setEditing(null)}>
+          <form
+            className="adm-fields"
+            onSubmit={(e) => {
+              e.preventDefault();
+              work(() => saveWork(editing), `${editing.company} is saved and live.`);
+            }}
+          >
+            <Field label="Company">
+              <input value={editing.company} onChange={set('company')} required />
+            </Field>
+            <Field label="Role">
+              <input value={editing.position} onChange={set('position')} required />
+            </Field>
+            <Field label="What you did">
+              <textarea value={editing.description ?? ''} onChange={set('description')} rows={4} />
+            </Field>
+            <div className="adm-pair">
+              <Field label="Started">
+                <input type="date" value={editing.start_date ?? ''} onChange={set('start_date')} required />
+              </Field>
+              {!editing.is_current && (
+                <Field label="Ended">
+                  <input
+                    type="date"
+                    value={editing.end_date ?? ''}
+                    min={editing.start_date || undefined}
+                    onChange={set('end_date')}
+                    required
+                  />
+                </Field>
+              )}
             </div>
-          ))
-        )}
-      </div>
-    </div>
+            <label className="adm-check">
+              <input
+                type="checkbox"
+                checked={editing.is_current}
+                onChange={(e) => setEditing((job) => ({ ...job, is_current: e.target.checked }))}
+              />
+              I still work here
+            </label>
+            {error && <Problem>That didn’t save: {error}</Problem>}
+            <div className="adm-actions">
+              <button type="submit" className="adm-btn adm-btn-solid" disabled={busy}>
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+              <button type="button" className="adm-btn" onClick={() => setEditing(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+      {deleting && (
+        <DeleteDialog
+          name={deleting.company}
+          busy={busy}
+          onClose={() => setDeleting(null)}
+          onDelete={() => work(() => deleteWork(deleting.id), `${deleting.company} is deleted.`)}
+        />
+      )}
+    </>
   );
 }

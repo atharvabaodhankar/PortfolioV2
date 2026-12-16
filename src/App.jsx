@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LoaderProvider, useLoader } from './context/LoaderContext';
 import { usePreloader } from './hooks/usePreloader';
 import Preloader from './components/Preloader';
@@ -22,16 +22,17 @@ import Work from './components/Work';
 const ProjectsArchive = React.lazy(() => import('./components/ProjectsArchive'));
 const ProjectDetail = React.lazy(() => import('./components/projects/ProjectDetail'));
 const NotFound = React.lazy(() => import('./components/NotFound'));
-import Footer from './components/Footer';
 
-// Admin components
-import Login from './components/admin/Login';
-import AdminLayout from './components/admin/AdminLayout';
-import Dashboard from './components/admin/Dashboard';
-import ProjectManager from './components/admin/ProjectManager';
-import SkillsManager from './components/admin/SkillsManager';
-import WorkManager from './components/admin/WorkManager';
-import ProtectedRoute from './components/admin/ProtectedRoute';
+// The admin panel is only downloaded by whoever opens it
+const Login = React.lazy(() => import('./components/admin/Login'));
+const AdminLayout = React.lazy(() => import('./components/admin/AdminLayout'));
+const ProjectList = React.lazy(() => import('./components/admin/ProjectList'));
+const ProjectEditor = React.lazy(() => import('./components/admin/ProjectEditor'));
+const SkillsManager = React.lazy(() => import('./components/admin/SkillsManager'));
+const WorkManager = React.lazy(() => import('./components/admin/WorkManager'));
+const ProtectedRoute = React.lazy(() => import('./components/admin/ProtectedRoute'));
+
+import Footer from './components/Footer';
 
 import Cursor from './components/Cursor';
 import SmoothScroll from './components/SmoothScroll';
@@ -128,17 +129,19 @@ function AppContent() {
                 
                 {/* Protected Admin Routes */}
                 <Route
-                  path="/admin/*"
+                  path="/admin"
                   element={
                     <ProtectedRoute>
                       <AdminLayout />
                     </ProtectedRoute>
                   }
                 >
-                  <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="projects" element={<ProjectManager />} />
+                  <Route index element={<Navigate to="/admin/projects" replace />} />
+                  <Route path="projects" element={<ProjectList />} />
+                  <Route path="projects/:id" element={<ProjectEditor />} />
                   <Route path="skills" element={<SkillsManager />} />
                   <Route path="work" element={<WorkManager />} />
+                  <Route path="*" element={<Navigate to="/admin/projects" replace />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

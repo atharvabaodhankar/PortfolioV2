@@ -146,6 +146,12 @@
   transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.works-pair .works-code {
+  aspect-ratio: 16 / 9;
+  font-size: clamp(1.1rem, 0.9vw, 1.8rem);
+  box-shadow: none;
+}
+
 .works-pair a:hover img {
   transform: translateY(-1rem);
 }

@@ -29,7 +29,7 @@ const Skills = () => {
   const sceneRef = useRef(null);
   const spinRef = useRef(null);
   const tiltRef = useRef(null);
-  const [added, setAdded] = useState([]);
+  const [saved, setSaved] = useState([]);
 
   useEffect(() => {
     let alive = true;
@@ -40,16 +40,18 @@ const Skills = () => {
         .select('name, category')
         .order('display_order', { ascending: true });
       if (error) console.error('Could not load skills:', error);
-      else if (alive && data.length) setAdded(data);
+      else if (alive && data.length) setSaved(data);
     })();
     return () => {
       alive = false;
     };
   }, []);
 
-  const skillsOf = (layer) => [
-    ...new Set([...layer.skills, ...added.filter((s) => s.category === layer.name).map((s) => s.name)]),
-  ];
+  // Skills saved in the admin panel replace the built-in ones, layer by layer
+  const skillsOf = (layer) => {
+    const own = saved.filter((s) => s.category === layer.name).map((s) => s.name);
+    return own.length ? [...new Set(own)] : layer.skills;
+  };
 
   useGSAP(
     () => {

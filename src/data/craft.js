@@ -1,5 +1,5 @@
-// Areas of Craft, bottom layer first. Skills added in the admin panel join the layer whose name
-// matches their category.
+// Areas of Craft, bottom layer first. These skills show until the layer is edited in the admin panel,
+// where skills are matched to a layer by its name.
 
 export const LAYERS = [
   {

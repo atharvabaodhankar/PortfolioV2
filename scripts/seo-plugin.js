@@ -8,8 +8,8 @@
 // Pages are written as dist/<route>.html and served at /<route> by Vercel's cleanUrls.
 // It also writes dist/sitemap.xml from the same route list.
 //
-// Database projects are read from Supabase at build time; if that fails the build still succeeds
-// with the hand-written pages only.
+// Projects are read from Supabase at build time; if that fails the build still succeeds with the
+// hand-written pages only. Edits in the admin panel reach these files at the next deploy.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -28,11 +28,8 @@ import {
   homeJsonLd,
   archiveJsonLd,
   projectJsonLd,
-  dbProjectSeo,
-  caseStudySeo,
 } from '../src/seo/site.js';
-import { CASE_STUDIES, ZKREDENTIAL } from '../src/data/caseStudies.js';
-import { getSlug } from '../src/lib/slug.js';
+import { buildProjects } from '../src/lib/projectModel.js';
 
 const HEAD_MARK = '<!--seo-head-->';
 const BODY_MARK = '<!--seo-body-->';
@@ -43,8 +40,6 @@ const esc = (value = '') =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-
-const stripHtml = (html = '') => String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // JSON inside <script> must not be able to close the tag.
 const jsonForScript = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -194,29 +189,14 @@ const buildRoutes = async (env) => {
   const today = new Date().toISOString().slice(0, 10);
   const rows = await fetchDbProjects(env);
 
-  const studies = [
-    { slug: 'zkredential', data: ZKREDENTIAL },
-    ...Object.entries(CASE_STUDIES).map(([slug, data]) => ({ slug, data })),
-  ].map(({ slug, data }) => ({
-    ...caseStudySeo(data, slug),
-    subtitle: data.subtitle,
-    paragraphs: data.description.split('\n\n').map((s) => s.trim()).filter(Boolean),
-    highlights: data.highlights,
-    featured: true,
+  const { projects, showcase } = buildProjects(rows);
+  const all = projects.map((p) => ({
+    ...p.seo,
+    subtitle: p.subtitle,
+    paragraphs: p.paragraphs,
+    highlights: p.highlights,
+    featured: showcase.includes(p),
   }));
-
-  const taken = new Set(studies.map((s) => s.slug));
-  const dbProjects = rows
-    .map((row) => ({ row, slug: getSlug(row.title) }))
-    .filter(({ slug }) => slug && !taken.has(slug))
-    .map(({ row, slug }) => ({
-      ...dbProjectSeo(row, slug),
-      subtitle: row.subtitle,
-      paragraphs: [stripHtml(row.description)].filter(Boolean),
-      featured: !!row.is_featured,
-    }));
-
-  const all = [...studies, ...dbProjects];
   const featured = all.filter((p) => p.featured);
 
   return [

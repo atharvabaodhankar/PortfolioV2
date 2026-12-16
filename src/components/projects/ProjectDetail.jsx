@@ -197,7 +197,7 @@ function ProjectPage({ project, next }) {
         )}
 
         {/* Keeps its height while the list loads, so nothing jumps */}
-        <nav className="pj-next" aria-label="More projects" style={projectColors(next?.slug)}>
+        <nav className="pj-next" aria-label="More projects" style={projectColors(next?.color)}>
           {next && (
             <TransitionLink to={`/projects/${next.slug}`} className="pj-next-link">
               <span>Next project</span>
