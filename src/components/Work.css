@@ -104,7 +104,7 @@
   position: relative;
   z-index: 1;
   width: 19rem;
-  margin-right: -7rem;
+  margin-right: 0.6rem; /* waves end at the stamp's edge, never across the portrait */
   rotate: -9deg;
   color: var(--ink);
   opacity: 0.78;
@@ -369,7 +369,7 @@
 
   .letter-postmark {
     width: 15rem;
-    margin-right: -5rem;
+    margin-right: 0.4rem;
   }
 
   .letter-text p:first-child {
