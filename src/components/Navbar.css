@@ -35,7 +35,7 @@ html.menu-open {
   transform: translateY(-101%);
 }
 
-.is-open .site-bar {
+.is-lit .site-bar {
   padding-right: calc(var(--right) + var(--menu-scrollbar, 0px));
   background-color: transparent;
   color: #fff;
@@ -101,7 +101,7 @@ html.menu-open {
   padding: calc(var(--bar) + env(safe-area-inset-top)) var(--right) env(safe-area-inset-bottom) var(--left);
   overflow: clip; /* not hidden: focusing a lower word would scroll the sheet */
   visibility: hidden;
-  background: #006b45;
+  background: #0a0a0b;
   color: #fff;
   user-select: none;
 }
@@ -154,7 +154,7 @@ html.menu-open {
 }
 
 .menu-forme a:focus-visible .menu-word {
-  color: #0a0a0b;
+  color: #8cc9ab; /* the site's green, lightened to read on black */
 }
 
 .menu-print {
@@ -166,7 +166,7 @@ html.menu-open {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #0a0a0b;
+  background: #1c1c1e;
 }
 
 .menu-print img {
@@ -223,7 +223,7 @@ html.menu-open {
 
 /* Phones on their side */
 @media (max-height: 480px) {
-  .is-open {
+  .is-lit {
     --bar: 5.6rem;
   }
 
@@ -234,7 +234,7 @@ html.menu-open {
 
 @media (prefers-reduced-motion: reduce) {
   .site-bar,
-  .is-open .site-bar,
+  .is-lit .site-bar,
   .site-toggle-words span {
     transition: none;
   }

@@ -93,6 +93,7 @@ const sectionInView = (pathname) => {
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [lit, setLit] = useState(false); // the sheet is on screen, which outlasts `open` while it rolls away
   const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState(0);
   const [inked, setInked] = useState(false); // prints are only downloaded once the menu is wanted
@@ -106,6 +107,8 @@ const Navbar = () => {
   const ink = useRef(null);
   const bands = useRef([]);
   const leaving = useRef(null);
+  const shown = useRef(false);
+  const unlock = useRef(null);
 
   const fontsReady = useFontsReady();
   const { pathname } = useLocation();
@@ -169,8 +172,7 @@ const Navbar = () => {
   useGSAP(
     () => {
       const sheet = sheetRef.current;
-      const hide = () => gsap.set(sheet, { visibility: 'hidden' });
-      tl.current = gsap.timeline({ paused: true, onReverseComplete: hide });
+      tl.current = gsap.timeline({ paused: true });
       if (prefersReduced()) {
         tl.current.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' });
         return;
@@ -198,28 +200,11 @@ const Navbar = () => {
     { scope: rootRef }
   );
 
+  // Keyboard: focus goes in, Tab stays inside, Escape closes, and focus comes back to the button
   useEffect(() => {
-    const line = tl.current;
-    if (!open) {
-      if (line.progress() === 0) gsap.set(sheetRef.current, { visibility: 'hidden' });
-      else line.timeScale(1.7).reverse();
-      return undefined;
-    }
-
-    const html = document.documentElement;
+    if (!open) return undefined;
     const root = rootRef.current;
     const button = buttonRef.current;
-    gsap.set(sheetRef.current, { visibility: 'visible' });
-    line.timeScale(1).play();
-
-    // Hold the page still, keeping the width the scrollbar took
-    html.style.setProperty('--menu-scrollbar', `${window.innerWidth - html.clientWidth}px`);
-    html.classList.add('menu-open');
-    window.lenis?.stop();
-    const others = [...root.parentElement.children].filter((el) => el !== root && !el.inert);
-    others.forEach((el) => {
-      el.inert = true;
-    });
     listRef.current.querySelectorAll('a')[activeRef.current]?.focus({ preventScroll: true });
 
     const onKey = (e) => {
@@ -238,18 +223,72 @@ const Navbar = () => {
       }
     };
     window.addEventListener('keydown', onKey);
-
     return () => {
       window.removeEventListener('keydown', onKey);
-      html.classList.remove('menu-open');
-      html.style.removeProperty('--menu-scrollbar');
-      others.forEach((el) => {
-        el.inert = false;
-      });
-      window.lenis?.start();
       button?.focus({ preventScroll: true });
     };
   }, [open]);
+
+  // Closing has its own motion: the sheet rolls up and the type stays put. Playing the opening
+  // backwards stalls and then snaps, and the page behind must not change until the sheet is gone.
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    const line = tl.current;
+    const calm = prefersReduced();
+
+    if (open) {
+      gsap.killTweensOf(sheet);
+      const interrupted = shown.current; // the menu was still rolling away
+      shown.current = true;
+      gsap.set(sheet, { visibility: 'visible' });
+
+      if (!unlock.current) {
+        const html = document.documentElement;
+        const others = [...rootRef.current.parentElement.children].filter((el) => el !== rootRef.current && !el.inert);
+        html.style.setProperty('--menu-scrollbar', `${window.innerWidth - html.clientWidth}px`);
+        html.classList.add('menu-open');
+        others.forEach((el) => {
+          el.inert = true;
+        });
+        unlock.current = () => {
+          html.classList.remove('menu-open');
+          html.style.removeProperty('--menu-scrollbar');
+          others.forEach((el) => {
+            el.inert = false;
+          });
+          unlock.current = null;
+        };
+      }
+      window.lenis?.stop();
+
+      if (interrupted) {
+        gsap.to(sheet, calm ? { opacity: 1, duration: 0.2 } : { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power3.out' });
+        if (line.progress() < 1) line.timeScale(1).play();
+      } else {
+        line.timeScale(1).restart();
+      }
+      return undefined;
+    }
+
+    if (!shown.current) return undefined; // first render
+    line.pause();
+    window.lenis?.start();
+    gsap.to(sheet, {
+      ...(calm
+        ? { opacity: 0, duration: 0.2, ease: 'none' }
+        : { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.8, ease: 'expo.inOut' }),
+      onComplete: () => {
+        shown.current = false;
+        gsap.set(sheet, { visibility: 'hidden' });
+        unlock.current?.();
+        setLit(false);
+      },
+    });
+    return undefined;
+  }, [open]);
+
+  // Leaving the page while the menu is up must not leave it locked
+  useEffect(() => () => unlock.current?.(), []);
 
   useEffect(() => () => clearTimeout(leaving.current), []);
 
@@ -282,6 +321,7 @@ const Navbar = () => {
     clearTimeout(leaving.current);
     if (!open) {
       setInked(true);
+      setLit(true);
       setActive(sectionInView(pathname));
     }
     setOpen(!open);
@@ -320,7 +360,7 @@ const Navbar = () => {
   };
 
   return (
-    <header ref={rootRef} className={`site-head${open ? ' is-open' : ''}`}>
+    <header ref={rootRef} className={`site-head${open ? ' is-open' : ''}${lit ? ' is-lit' : ''}`}>
       <div className={`site-bar${hidden && !open ? ' is-away' : ''}`}>
         <a
           href="/"
