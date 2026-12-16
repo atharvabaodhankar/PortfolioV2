@@ -1,414 +1,406 @@
-import { useState, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useTransition } from '../context/TransitionContext';
-
-// Import assets
-import heroImg from '../assets/imgs/menu-home.webp';
+import useFontsReady from '../hooks/useFontsReady';
+import { EMAIL, SOCIALS } from '../lib/contact';
+import homeImg from '../assets/imgs/menu-home.webp';
 import aboutImg from '../assets/imgs/menu-about.webp';
-import rejouiceImg from '../assets/imgs/menu-projects.webp';
-import navImg from '../assets/imgs/menu-contact.webp';
-
-const contentMap = {
-  home: {
-    type: 'hero-image',
-    image: heroImg,
-    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    text: 'Blockchain, Web3 & Cloud Engineer'
-  },
-  about: {
-    type: 'image-grid',
-    image: aboutImg, // Using single image for now based on available assets
-    gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-    text: 'Passionate about crafting digital experiences'
-  },
-  projects: {
-    type: 'featured-preview',
-    image: rejouiceImg,
-    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-    text: 'Featured Project: Polystudi'
-  },
-  contact: {
-    type: 'social-grid',
-    image: navImg, // Placeholder for contact visual
-    gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-    text: 'Let\'s create something together'
-  }
-};
-
-// Where each menu item goes; hashes are section ids on the home page
-const LINKS = {
-  home: '/',
-  about: '/#aboutme',
-  projects: '/projects',
-  contact: '/#work',
-};
+import contactImg from '../assets/imgs/menu-contact.webp';
+import './Navbar.css';
 
 gsap.registerPlugin(useGSAP);
 
-const Navbar = () => {
-  const [navActive, setNavActive] = useState(false);
-  const [activeLink, setActiveLink] = useState('home');
-  
-  const containerRef = useRef(null);
-  const navbarRef = useRef(null);
-  const leftPanelRef = useRef(null);
-  const rightPanelRef = useRef(null);
-  const backdropRef = useRef(null);
-  const navLinksRef = useRef([]);
-  const rightContentRef = useRef(null);
-  const closeBtnRef = useRef(null);
+/*
+ * Menu — a forme of wood type. Four words are locked up edge to edge, each inked across the whole
+ * sheet. The chosen one is set tall and narrow, which makes room for a print beside it (below it on
+ * upright screens), while the others are squeezed flat. Mouse: hover. Keyboard: focus. Touch: tap
+ * to go, or slide a finger over the words to look first.
+ */
 
+// Hashes are section ids on the home page
+const ITEMS = [
+  { word: 'HOME', label: 'Home', href: '/', prints: [homeImg], focus: '70% 45%' },
+  { word: 'ABOUT', label: 'About', href: '/#aboutme', prints: [aboutImg], focus: '50% 22%' },
+  {
+    word: 'PROJECTS',
+    label: 'Projects',
+    href: '/projects',
+    prints: ['polystudi', 'rovel', 'plugmail', 'roadtochain'].map((s) => `/shots/${s}.webp`),
+    focus: '50% 30%',
+  },
+  { word: 'CONTACT', label: 'Contact', href: '/#work', prints: [contactImg], focus: '50% 36%' },
+];
+
+const MOVE = { duration: 0.85, ease: 'expo.out', overwrite: 'auto' };
+const FLIP_MS = 1100; // how long each project print stays up
+const TOUCH_BEAT = 320; // lets a tapped word stretch before the menu leaves
+
+const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Ink width and cap height of a word, in ems, from the top left of a line box with line-height 1.
+    Height comes from a flat letter, so the tail of the R does not shrink its whole word. */
+const inkOf = (ctx, word) => {
+  const m = ctx.measureText(word);
+  const cap = ctx.measureText('H').actualBoundingBoxAscent;
+  const em = 200;
+  const baseline = (em + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+  return {
+    left: -m.actualBoundingBoxLeft / em,
+    top: (baseline - cap) / em,
+    width: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / em,
+    height: cap / em,
+  };
+};
+
+/** Where every band starts, and how big its word and print are, when `active` is the open one. */
+const lockUp = (width, height, active) => {
+  const upright = height > width * 0.95;
+  const gap = Math.max(8, Math.min(20, height * 0.022));
+  const room = height - gap * (ITEMS.length - 1);
+  const open = room * (upright ? 0.52 : 0.49);
+  const rest = (room - open) / (ITEMS.length - 1);
+  const word = upright
+    ? { w: width, h: Math.max(rest, open * 0.4) }
+    : { w: width * 0.6 - gap, h: open };
+  const print = upright
+    ? { x: 0, y: word.h + gap, w: width, h: open - word.h - gap }
+    : { x: width * 0.6, y: 0, w: width * 0.4, h: open };
+  const shut = upright ? 'inset(0% 0% 100% 0%)' : `inset(0% 0% ${100 - (rest / open) * 100}% 100%)`;
+
+  let top = 0;
+  return ITEMS.map((_, i) => {
+    const on = i === active;
+    const band = { top, on, print, shut, w: on ? word.w : width, h: on ? word.h : rest };
+    top += (on ? open : rest) + gap;
+    return band;
+  });
+};
+
+const sectionInView = (pathname) => {
+  if (pathname.startsWith('/projects')) return 2;
+  const middle = window.innerHeight / 2;
+  const holds = (id) => {
+    const r = document.getElementById(id)?.getBoundingClientRect();
+    return r && r.top < middle && r.bottom > middle;
+  };
+  if (holds('aboutme')) return 1;
+  if (holds('projects')) return 2;
+  if (holds('work')) return 3;
+  return 0;
+};
+
+const Navbar = () => {
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [active, setActive] = useState(0);
+  const [inked, setInked] = useState(false); // prints are only downloaded once the menu is wanted
+  const [flip, setFlip] = useState(0);
+
+  const rootRef = useRef(null);
+  const sheetRef = useRef(null);
+  const listRef = useRef(null);
+  const buttonRef = useRef(null);
+  const tl = useRef(null);
+  const ink = useRef(null);
+  const bands = useRef([]);
+  const leaving = useRef(null);
+
+  const fontsReady = useFontsReady();
   const { pathname } = useLocation();
   const { startTransition } = useTransition();
 
-  const toggleNav = () => {
-    setNavActive((prev) => !prev);
-  };
+  /* Type setting */
 
-  // Scroll when the section is on this page, otherwise play the page transition to it
-  const goTo = (e, href) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return false;
-    e.preventDefault();
-    const [path, id] = href.split('#');
-    if (path === pathname) window.lenis?.scrollTo(id ? `#${id}` : 0, { duration: 1.6 });
-    else startTransition(href);
-    return true;
-  };
+  const set = useCallback((index, animate) => {
+    const list = listRef.current;
+    if (!list || !ink.current) return;
+    const { clientWidth: width, clientHeight: height } = list;
+    const move = animate && !prefersReduced() ? MOVE : { duration: 0, overwrite: 'auto' };
+    bands.current = lockUp(width, height, index);
+    bands.current.forEach((band, i) => {
+      const li = list.children[i];
+      const size = width / ink.current[i].width; // font size at which the word spans the sheet
+      const word = li.querySelector('.menu-word');
+      const print = li.querySelector('.menu-print');
+      const sx = band.w / width;
+      const sy = band.h / (ink.current[i].height * size);
+      word.style.fontSize = `${size}px`;
+      Object.assign(print.style, {
+        left: `${band.print.x}px`,
+        top: `${band.print.y}px`,
+        width: `${band.print.w}px`,
+        height: `${band.print.h}px`,
+      });
+      gsap.to(li, { y: band.top, ...move });
+      gsap.to(word, {
+        x: -ink.current[i].left * size * sx,
+        y: -ink.current[i].top * size * sy,
+        scaleX: sx,
+        scaleY: sy,
+        ...move,
+      });
+      gsap.to(print, { clipPath: band.on ? 'inset(0% 0% 0% 0%)' : band.shut, ...move });
+    });
+  }, []);
 
-  const handleLinkClick = (e, href) => {
-    if (goTo(e, href)) toggleNav();
-  };
-
-  const handleLogoClick = (e) => goTo(e, '/');
+  const activeRef = useRef(0);
+  useLayoutEffect(() => {
+    activeRef.current = active;
+    set(active, true);
+  }, [active, set]);
 
   useEffect(() => {
-    if (!navActive) return undefined;
-    const onKey = (e) => e.key === 'Escape' && setNavActive(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [navActive]);
+    const measure = () => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = '600 200px ArsenicaDemibold, "Bodoni Moda", serif';
+      ink.current = ITEMS.map(({ word }) => inkOf(ctx, word));
+      set(activeRef.current, false);
+    };
+    measure();
+    const watch = new ResizeObserver(() => set(activeRef.current, false));
+    watch.observe(listRef.current);
+    return () => watch.disconnect();
+  }, [fontsReady, set]);
 
-  useEffect(() => {
-    let lastScroll = 0;
+  /* Opening and closing: one timeline played forwards or backwards, so it can be interrupted anywhere */
 
-    const handleScroll = (e) => {
-      const currentScroll = e?.scroll || window.pageYOffset;
-      
-      if (currentScroll <= 0) {
-        // At top - show navbar
-        if (navbarRef.current) {
-          navbarRef.current.style.transform = 'translate3d(0, 0, 0)';
-        }
+  useGSAP(
+    () => {
+      const sheet = sheetRef.current;
+      const hide = () => gsap.set(sheet, { visibility: 'hidden' });
+      tl.current = gsap.timeline({ paused: true, onReverseComplete: hide });
+      if (prefersReduced()) {
+        tl.current.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' });
         return;
       }
-
-      if (navActive) return; // Don't hide if menu is open
-
-      if (currentScroll > lastScroll) {
-        // Scrolling down - hide navbar
-        if (navbarRef.current) {
-          navbarRef.current.style.transform = 'translate3d(0, -100%, 0)';
-        }
-      } else if (currentScroll < lastScroll) {
-        // Scrolling up - show navbar
-        if (navbarRef.current) {
-          navbarRef.current.style.transform = 'translate3d(0, 0, 0)';
-        }
-      }
-
-      lastScroll = currentScroll;
-    };
-
-    // Wait for Lenis to be available
-    const attachScrollListener = () => {
-      if (window.lenis) {
-        window.lenis.on('scroll', handleScroll);
-      } else {
-        // Fallback to regular scroll
-        window.addEventListener('scroll', handleScroll);
-      }
-    };
-
-    // Try to attach immediately or wait a bit
-    const timer = setTimeout(attachScrollListener, 100);
-
-    // Cleanup
-    return () => {
-      clearTimeout(timer);
-      if (window.lenis) {
-        window.lenis.off('scroll', handleScroll);
-      } else {
-        window.removeEventListener('scroll', handleScroll);
-      }
-      // Reset navbar position on cleanup
-      if (navbarRef.current) {
-        navbarRef.current.style.transform = 'translate3d(0, 0, 0)';
-      }
-    };
-  }, [navActive]);
-    
-  const tl = useRef();
-
-  useGSAP(() => {
-    tl.current = gsap.timeline({
-      paused: true,
-    });
-
-    // Opening Sequence
-    tl.current.to(backdropRef.current, {
-      opacity: 0.95,
-      duration: 0.4,
-      ease: 'power2.out',
-      pointerEvents: 'auto'
-    })
-    .to(containerRef.current, {
-      display: 'flex',
-      duration: 0
-    }, 0)
-    .fromTo([leftPanelRef.current, rightPanelRef.current], {
-      xPercent: (i) => i === 0 ? -100 : 100,
-    }, {
-      xPercent: 0,
-      duration: 1.2,
-      ease: 'expo.inOut',
-      stagger: 0.1,
-    }, 0.2)
-    
-    // Content Cascade
-    .fromTo(navLinksRef.current, {
-      yPercent: 120,
-      skewY: 12,
-      opacity: 0
-    }, {
-      yPercent: 0,
-      skewY: 0,
-      opacity: 1,
-      duration: 0.8,
-      stagger: 0.08,
-      ease: 'back.out(1.2)'
-    }, 1.2)
-    
-    // Right Panel Initial Content
-    .fromTo(rightContentRef.current, {
-        opacity: 0,
-        scale: 0.92,
-        rotationY: 5
-    }, {
-        opacity: 1,
-        scale: 1,
-        rotationY: 0,
-        duration: 0.8,
-        ease: 'power2.out'
-    }, 1.4);
-
-  }, { scope: containerRef }); // Removed navActive dependency
+      tl.current
+        .fromTo(
+          sheet,
+          { clipPath: 'inset(0% 0% 100% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.inOut' }
+        )
+        .fromTo(
+          '.menu-rise',
+          { scaleY: 0 },
+          { scaleY: 1, duration: 0.8, ease: 'expo.out', stagger: 0.07 },
+          0.32
+        )
+        .fromTo(
+          '.menu-print-in',
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'expo.out' },
+          0.6
+        )
+        .fromTo('.menu-foot', { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 0.75);
+    },
+    { scope: rootRef }
+  );
 
   useEffect(() => {
-    if (navActive) {
-      tl.current?.play();
-    } else {
-      tl.current?.reverse();
+    const line = tl.current;
+    if (!open) {
+      if (line.progress() === 0) gsap.set(sheetRef.current, { visibility: 'hidden' });
+      else line.timeScale(1.7).reverse();
+      return undefined;
     }
-  }, [navActive]);
 
-  // Magnetic Effect for Links with Cursor Interaction
-  const handleMouseMove = (e, index) => {
-    const el = navLinksRef.current[index];
-    if (!el) return;
-    
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    
-    if (Math.abs(x) < 120 && Math.abs(y) < 120) {
-        gsap.to(el, {
-            x: x * 0.2, // Max displacement factor
-            y: y * 0.2,
-            duration: 0.4,
-            ease: 'power2.out'
-        });
-    }
-  };
+    const html = document.documentElement;
+    const root = rootRef.current;
+    const button = buttonRef.current;
+    gsap.set(sheetRef.current, { visibility: 'visible' });
+    line.timeScale(1).play();
 
-  const handleMouseLeave = (index) => {
-      gsap.to(navLinksRef.current[index], {
-          x: 0,
-          y: 0,
-          duration: 0.6,
-          ease: 'elastic.out(1, 0.4)'
+    // Hold the page still, keeping the width the scrollbar took
+    html.style.setProperty('--menu-scrollbar', `${window.innerWidth - html.clientWidth}px`);
+    html.classList.add('menu-open');
+    window.lenis?.stop();
+    const others = [...root.parentElement.children].filter((el) => el !== root && !el.inert);
+    others.forEach((el) => {
+      el.inert = true;
+    });
+    listRef.current.querySelectorAll('a')[activeRef.current]?.focus({ preventScroll: true });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Tab') return;
+      const stops = [...root.querySelectorAll('a, button')];
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || !root.contains(at))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (at === last || !root.contains(at))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.classList.remove('menu-open');
+      html.style.removeProperty('--menu-scrollbar');
+      others.forEach((el) => {
+        el.inert = false;
       });
+      window.lenis?.start();
+      button?.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  useEffect(() => () => clearTimeout(leaving.current), []);
+
+  // Leaf through the project prints while that word is open
+  const flipping = open && ITEMS[active].prints.length > 1;
+  useEffect(() => {
+    if (!flipping || prefersReduced()) return undefined;
+    const id = setInterval(() => setFlip((n) => n + 1), FLIP_MS);
+    return () => clearInterval(id);
+  }, [flipping]);
+
+  /* The bar leaves on the way down and comes back on the way up */
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 0) setHidden(false);
+      else if (Math.abs(y - last) < 2) return;
+      else setHidden(y > last);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  /* Going places */
+
+  const toggle = () => {
+    clearTimeout(leaving.current);
+    if (!open) {
+      setInked(true);
+      setActive(sectionInView(pathname));
+    }
+    setOpen(!open);
   };
 
-  const handleLinkEnter = (key) => {
-      handleLinkHover(key);
+  const go = (href) => {
+    const [path, id] = href.split('#');
+    window.lenis?.start(); // a stopped Lenis ignores scrollTo
+    if (path !== pathname) {
+      startTransition(href);
+      // The curtain needs a moment to cover the screen; the menu stays up behind it until then
+      leaving.current = setTimeout(() => setOpen(false), 700);
+      return;
+    }
+    setOpen(false);
+    leaving.current = setTimeout(() => {
+      const still = prefersReduced();
+      window.lenis?.scrollTo(id ? `#${id}` : 0, still ? { immediate: true } : { duration: 1.6 });
+    }, 60);
   };
 
-  const handleLinkLeave = (index) => {
-      handleMouseLeave(index);
+  const follow = (e, href) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    clearTimeout(leaving.current);
+    const touched = open && e.nativeEvent.pointerType === 'touch' && !prefersReduced();
+    if (touched) leaving.current = setTimeout(() => go(href), TOUCH_BEAT);
+    else go(href);
   };
 
-  // Content Transition on Hover — update activeLink immediately so fast hovers never race
-  const handleLinkHover = (key) => {
-      if (key === activeLink) return;
-      setActiveLink(key);
+  const onSlide = (e) => {
+    if (e.pointerType === 'mouse') return;
+    const y = e.clientY - listRef.current.getBoundingClientRect().top;
+    const index = bands.current.findLastIndex((band) => y >= band.top);
+    if (index >= 0) setActive(index);
   };
 
-  // Render
   return (
-    <>
-      <div 
-        ref={navbarRef} 
-        className="navbar pointer-events-auto"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '80px',
-          zIndex: 99,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 3vw',
-          backgroundColor: pathname === '/' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-          backdropFilter: 'blur(10px)',
-          transition: 'transform 0.3s ease-in-out',
-          transform: 'translate3d(0, 0, 0)'
-        }}
-      >
-        <div className="logo">
-          <a href="/" onClick={handleLogoClick} aria-label="Atharva, home page" className="font-arsenica text-3xl text-black font-semibold">ATHARVA</a>
-        </div>
-        <button
-          type="button"
-          className="menu text-2xl cursor-pointer text-black font-medium"
-          aria-expanded={navActive}
-          onClick={toggleNav}
+    <header ref={rootRef} className={`site-head${open ? ' is-open' : ''}`}>
+      <div className={`site-bar${hidden && !open ? ' is-away' : ''}`}>
+        <a
+          href="/"
+          className="site-logo font-arsenica"
+          aria-label="Atharva, home page"
+          onClick={(e) => follow(e, '/')}
         >
-          Menu
+          ATHARVA
+        </a>
+        <button
+          ref={buttonRef}
+          type="button"
+          className="site-toggle"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          data-cursor-hide={open ? '' : undefined}
+          onClick={toggle}
+          onPointerEnter={() => setInked(true)}
+          onFocus={() => setHidden(false)}
+        >
+          <span className="site-toggle-words" aria-hidden="true">
+            <span>Menu</span>
+            <span>Close</span>
+          </span>
         </button>
       </div>
 
-      <div 
-        ref={containerRef} 
-        className="fixed inset-0 z-[99] hidden pointer-events-none"
-      >
-        {/* Backdrop */}
-        <div 
-          ref={backdropRef}
-          className="absolute inset-0 bg-black/20 backdrop-blur-md opacity-0 pointer-events-none"
-        ></div>
-
-        {/* Left Panel */}
-        <div 
-          ref={leftPanelRef}
-          className="w-full md:w-[40%] h-full bg-[#1a1a1a] relative flex flex-col justify-center pl-8 md:pl-20 z-10 pointer-events-auto overflow-hidden"
-        >
-          {/* Noise Overlay would go here as CSS pseudo-element or div */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iMC42NSIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC40Ii8+PC9zdmc+')]"></div>
-
-          <button
-            type="button"
-            aria-label="Close menu"
-            ref={closeBtnRef}
-            className="nav-close-trigger absolute top-6 left-6 md:left-auto md:right-12 md:top-10 w-14 h-14 md:w-16 md:h-16 rounded-full border border-white/20 flex items-center justify-center cursor-pointer group hover:bg-white hover:scale-110 transition-all duration-300 z-50 backdrop-blur-sm"
-            data-cursor-hide
-            onClick={toggleNav}
-            onMouseEnter={() => {
-                gsap.to(closeBtnRef.current, { scale: 1.1, duration: 0.3 });
-            }}
-            onMouseLeave={() => {
-                gsap.to(closeBtnRef.current, { scale: 1, x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-            }}
-            onMouseMove={(e) => {
-                const bg = closeBtnRef.current;
-                const r = bg.getBoundingClientRect();
-                const x = e.clientX - r.left - r.width / 2;
-                const y = e.clientY - r.top - r.height / 2;
-                gsap.to(bg, {
-                    x: x * 0.3,
-                    y: y * 0.3,
-                    duration: 0.2
-                });
-            }}
-          >
-            <X strokeWidth={1.5} className="text-white group-hover:text-black w-6 h-6 md:w-8 md:h-8 transition-colors duration-300" />
-          </button>
-
-          <div className="flex flex-col space-y-0 md:space-y-12">
-            {Object.keys(contentMap).map((key, index) => (
-              <div 
-                key={key} 
-                className="nav-item-wrapper group relative"
-                onMouseEnter={() => handleLinkEnter(key)}
-                onMouseLeave={() => handleLinkLeave(index)}
-              >
-                <div 
-                    ref={el => navLinksRef.current[index] = el}
-                    className="relative inline-block"
-                    onMouseMove={(e) => handleMouseMove(e, index)}
-                    onMouseLeave={() => handleMouseLeave(index)} // Keep magnetic reset separate if needed, or combine
+      <div ref={sheetRef} id="site-menu" className="menu-sheet" data-lenis-prevent data-cursor-hide>
+        <nav aria-label="Main" className="menu-forme">
+          <ul ref={listRef} onPointerDown={onSlide} onPointerMove={onSlide}>
+            {ITEMS.map(({ word, label, href, prints, focus }, i) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  aria-label={label}
+                  aria-current={href === pathname ? 'page' : undefined}
+                  draggable={false}
+                  onClick={(e) => follow(e, href)}
+                  onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
+                  onPointerMove={(e) => e.pointerType === 'mouse' && setActive(i)}
+                  onFocus={() => setActive(i)}
                 >
-                    <span className="absolute -left-6 top-1 text-sm md:-left-8 md:top-2 md:text-lg text-white/40 font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform -translate-x-4 group-hover:translate-x-0 hidden md:block">
-                        0{index + 1}
+                  <span className="menu-rise">
+                    <span className="menu-word font-arsenica" aria-hidden="true">
+                      {word}
                     </span>
-                    <a
-                        href={LINKS[key]}
-                        className="text-[clamp(5rem,18vw,9rem)] md:text-[clamp(3rem,6vw,6rem)] font-arsenica block relative overflow-hidden leading-[1.1] mix-blend-difference"
-                        onClick={(e) => handleLinkClick(e, LINKS[key])}
-                    >
-                        <span className="block transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full group-hover:skew-y-2 active:-translate-y-full active:skew-y-2 text-white/90 font-arsenica">
-                            {key.charAt(0).toUpperCase() + key.slice(1)}
-                        </span>
-                        <span className="block absolute top-0 left-0 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-[110%] rotate-2 skew-y-6 group-hover:translate-y-0 group-hover:rotate-0 group-hover:skew-y-0 active:translate-y-0 active:rotate-0 active:skew-y-0 text-white font-arsenica">
-                            {key.charAt(0).toUpperCase() + key.slice(1)}
-                        </span>
-                    </a>
+                  </span>
+                </a>
+                <div className="menu-print" aria-hidden="true">
+                  <div className="menu-print-in">
+                    {inked &&
+                      prints.map((src, n) => (
+                        <img
+                          key={src}
+                          src={src}
+                          alt=""
+                          style={{ objectPosition: focus }}
+                          className={n === flip % prints.length ? 'is-up' : undefined}
+                        />
+                      ))}
+                  </div>
                 </div>
-              </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="menu-foot">
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <div>
+            {SOCIALS.map(({ label, href }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
             ))}
           </div>
         </div>
-
-        {/* Right Panel */}
-        <div 
-          ref={rightPanelRef}
-          className="hidden md:block w-[60%] h-full bg-[#EDECE7] relative overflow-hidden z-10 pointer-events-auto"
-        >
-            <div className="absolute inset-0 transition-all duration-1000 ease-in-out mix-blend-overlay opacity-30"
-                 style={{ background: contentMap[activeLink]?.gradient }}></div>
-            
-            <div 
-                ref={rightContentRef}
-                className="w-full h-full flex flex-col items-center justify-center p-12 relative"
-            >
-                <div className="relative w-[80%] aspect-video shadow-2xl overflow-hidden rounded-lg bg-gray-200">
-                    {Object.entries(contentMap).map(([key, content]) => (
-                      <img
-                        key={key}
-                        src={content.image}
-                        alt={content.text}
-                        loading="lazy"
-                        decoding="async"
-                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ease-out ${
-                          activeLink === key
-                            ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-105 z-0 pointer-events-none'
-                        }`}
-                      />
-                    ))}
-                </div>
-                <h3 className="mt-8 text-4xl font-arsenica text-gray-800 text-center transition-opacity duration-300">
-                    {contentMap[activeLink]?.text}
-                </h3>
-            </div>
-        </div>
       </div>
-      
-    </>
+    </header>
   );
 };
 

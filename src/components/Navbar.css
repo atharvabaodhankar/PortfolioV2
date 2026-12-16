@@ -1,0 +1,241 @@
+/* Top bar and menu — see Navbar.jsx for the idea */
+
+.site-head {
+  --bar: 8rem;
+  --edge: max(3vw, 2rem);
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+}
+
+html.menu-open {
+  overflow: hidden;
+  padding-right: var(--menu-scrollbar, 0);
+}
+
+/* Bar */
+
+.site-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--right) 0 var(--left);
+  background: #fff;
+  color: #0a0a0b;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.01s linear 0.35s,
+    color 0.2s linear 0.15s;
+}
+
+.site-bar.is-away {
+  transform: translateY(-101%);
+}
+
+.is-open .site-bar {
+  padding-right: calc(var(--right) + var(--menu-scrollbar, 0px));
+  background-color: transparent;
+  color: #fff;
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.01s,
+    color 0.2s linear 0.1s;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  min-height: 4.8rem;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.site-toggle {
+  display: flex;
+  align-items: center;
+  min-height: 4.8rem;
+  margin-right: -1.2rem;
+  padding: 0 1.2rem;
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Two words stacked in a one-line window */
+.site-toggle-words {
+  display: block;
+  height: 1.4em;
+  overflow: hidden;
+  text-align: right;
+}
+
+.site-toggle-words span {
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.is-open .site-toggle-words span {
+  transform: translateY(-100%);
+}
+
+.site-head :is(.site-logo, .site-toggle, .menu-foot a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Sheet */
+
+.menu-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(var(--bar) + env(safe-area-inset-top)) var(--right) env(safe-area-inset-bottom) var(--left);
+  overflow: clip; /* not hidden: focusing a lower word would scroll the sheet */
+  visibility: hidden;
+  background: #006b45;
+  color: #fff;
+  user-select: none;
+}
+
+.menu-forme {
+  flex: 1;
+  min-height: 0;
+  padding-top: 1rem;
+}
+
+.menu-forme ul {
+  position: relative;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Every band reaches to the bottom and the next one lies on top of it, so moving a band
+   with a transform also moves the edge between their click areas. */
+.menu-forme li {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.menu-forme li > a {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  outline: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.is-open .menu-forme li {
+  will-change: transform;
+}
+
+.menu-rise,
+.menu-word {
+  display: block;
+  transform-origin: 0 0;
+  pointer-events: none; /* a word's line box is taller than its ink and would cover its neighbours */
+}
+
+.menu-word {
+  width: max-content;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.menu-forme a:focus-visible .menu-word {
+  color: #0a0a0b;
+}
+
+.menu-print {
+  position: absolute;
+  pointer-events: none;
+}
+
+.menu-print-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0a0b;
+}
+
+.menu-print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.menu-print img.is-up {
+  visibility: inherit;
+}
+
+/* Foot */
+
+.menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2.4rem;
+  min-height: 7.6rem;
+}
+
+.menu-foot div {
+  display: flex;
+  gap: 3.2rem;
+}
+
+.menu-foot a {
+  display: flex;
+  align-items: center;
+  min-height: 4.4rem;
+  font-size: 1.7rem;
+  line-height: 1.4;
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 0.25s;
+}
+
+.menu-foot a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 600px) {
+  .menu-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+}
+
+/* Phones on their side */
+@media (max-height: 480px) {
+  .is-open {
+    --bar: 5.6rem;
+  }
+
+  .menu-foot {
+    min-height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-bar,
+  .is-open .site-bar,
+  .site-toggle-words span {
+    transition: none;
+  }
+}
