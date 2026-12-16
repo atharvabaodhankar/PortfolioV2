@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 
@@ -22,13 +22,20 @@ export const TransitionProvider = ({ children }) => {
   const [destinationTitle, setDestinationTitle] = useState('');
 
   const tl = useRef(null);
+  const busy = useRef(false);
+  const queued = useRef(null);
+  const latest = useRef(null);
   const overlayRef = useRef(null);
   const titleRef = useRef(null);
 
   const startTransition = useCallback(
     (to) => {
       if (location.pathname === to) return;
-      if (isTransitioning) return;
+      // A click during a running curtain is remembered, then played when it clears
+      if (busy.current) {
+        queued.current = to;
+        return;
+      }
 
       const overlay = overlayRef.current;
       const titleEl = titleRef.current;
@@ -38,6 +45,7 @@ export const TransitionProvider = ({ children }) => {
       }
 
       if (tl.current) tl.current.kill();
+      busy.current = true;
       setIsTransitioning(true);
       setDestinationTitle(getDestinationLabel(to));
 
@@ -51,6 +59,7 @@ export const TransitionProvider = ({ children }) => {
 
       tl.current = gsap.timeline({
         onComplete: () => {
+          busy.current = false;
           setIsTransitioning(false);
           if (overlayRef.current) {
             gsap.set(overlayRef.current, {
@@ -58,6 +67,9 @@ export const TransitionProvider = ({ children }) => {
               pointerEvents: 'none',
             });
           }
+          const next = queued.current;
+          queued.current = null;
+          if (next && latest.current) setTimeout(() => latest.current(next), 0);
         },
       });
 
@@ -107,8 +119,11 @@ export const TransitionProvider = ({ children }) => {
           '-=0.15'
         );
     },
-    [navigate, location, isTransitioning]
+    [navigate, location]
   );
+  useEffect(() => {
+    latest.current = startTransition;
+  }, [startTransition]);
 
   return (
     <TransitionContext.Provider
