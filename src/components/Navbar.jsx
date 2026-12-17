@@ -34,6 +34,8 @@ const ITEMS = [
 ];
 
 const MOVE = { duration: 0.85, ease: 'expo.out', overwrite: 'auto' };
+const ROLLED_UP = 'inset(0% 0% 100% 0%)';
+const ROLLED_DOWN = 'inset(0% 0% 0% 0%)';
 const FLIP_MS = 1100; // how long each project print stays up
 const TOUCH_BEAT = 320; // lets a tapped word stretch before the menu leaves
 
@@ -107,6 +109,7 @@ const Navbar = () => {
   const ink = useRef(null);
   const bands = useRef([]);
   const leaving = useRef(null);
+  const roll = useRef(null);
   const shown = useRef(false);
   const unlock = useRef(null);
 
@@ -167,22 +170,14 @@ const Navbar = () => {
     return () => watch.disconnect();
   }, [fontsReady, set]);
 
-  /* Opening and closing: one timeline played forwards or backwards, so it can be interrupted anywhere */
+  /* Opening and closing. The sheet has one movement of its own (`roll`), always from wherever it is
+     now, so it can be interrupted anywhere. `tl` only brings in what is printed on it. */
 
   useGSAP(
     () => {
-      const sheet = sheetRef.current;
       tl.current = gsap.timeline({ paused: true });
-      if (prefersReduced()) {
-        tl.current.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' });
-        return;
-      }
+      if (prefersReduced()) return;
       tl.current
-        .fromTo(
-          sheet,
-          { clipPath: 'inset(0% 0% 100% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'expo.inOut' }
-        )
         .fromTo(
           '.menu-rise',
           { scaleY: 0 },
@@ -200,7 +195,73 @@ const Navbar = () => {
     { scope: rootRef }
   );
 
-  // Keyboard: focus goes in, Tab stays inside, Escape closes, and focus comes back to the button
+  // Closing has its own motion: the sheet rolls up and the type stays put. Playing the opening
+  // backwards stalls and then snaps, and the page behind must not change until the sheet is gone.
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    const line = tl.current;
+    const calm = prefersReduced();
+
+    if (open) {
+      roll.current?.kill();
+      const interrupted = shown.current; // the menu was still rolling away
+      shown.current = true;
+      gsap.set(sheet, { visibility: 'visible' });
+
+      if (!unlock.current) {
+        const html = document.documentElement;
+        const others = [...rootRef.current.parentElement.children].filter((el) => el !== rootRef.current && !el.inert);
+        html.style.setProperty('--menu-scrollbar', `${window.innerWidth - html.clientWidth}px`);
+        html.classList.add('menu-open');
+        others.forEach((el) => {
+          el.inert = true;
+        });
+        unlock.current = () => {
+          html.classList.remove('menu-open');
+          html.style.removeProperty('--menu-scrollbar');
+          others.forEach((el) => {
+            el.inert = false;
+          });
+          unlock.current = null;
+        };
+      }
+      window.lenis?.stop();
+
+      if (!interrupted) {
+        gsap.set(sheet, calm ? { clipPath: 'none', opacity: 0 } : { clipPath: ROLLED_UP, opacity: 1 });
+        line.restart();
+      } else if (line.progress() < 1) {
+        line.play();
+      }
+      roll.current = gsap.to(
+        sheet,
+        calm
+          ? { opacity: 1, duration: 0.2, ease: 'none' }
+          : { clipPath: ROLLED_DOWN, duration: interrupted ? 0.5 : 0.75, ease: interrupted ? 'power3.out' : 'expo.inOut' }
+      );
+      return undefined;
+    }
+
+    if (!shown.current) return undefined; // first render
+    roll.current?.kill();
+    line.pause();
+    window.lenis?.start();
+    roll.current = gsap.to(sheet, {
+      ...(calm
+        ? { opacity: 0, duration: 0.2, ease: 'none' }
+        : { clipPath: ROLLED_UP, duration: 0.8, ease: 'expo.inOut' }),
+      onComplete: () => {
+        shown.current = false;
+        gsap.set(sheet, { visibility: 'hidden' });
+        unlock.current?.();
+        setLit(false);
+      },
+    });
+    return undefined;
+  }, [open]);
+
+  // Keyboard: focus goes in, Tab stays inside, Escape closes, and focus comes back to the button.
+  // Runs after the sheet is made visible, because hidden links can't take focus
   useEffect(() => {
     if (!open) return undefined;
     const root = rootRef.current;
@@ -229,66 +290,14 @@ const Navbar = () => {
     };
   }, [open]);
 
-  // Closing has its own motion: the sheet rolls up and the type stays put. Playing the opening
-  // backwards stalls and then snaps, and the page behind must not change until the sheet is gone.
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    const line = tl.current;
-    const calm = prefersReduced();
-
-    if (open) {
-      gsap.killTweensOf(sheet);
-      const interrupted = shown.current; // the menu was still rolling away
-      shown.current = true;
-      gsap.set(sheet, { visibility: 'visible' });
-
-      if (!unlock.current) {
-        const html = document.documentElement;
-        const others = [...rootRef.current.parentElement.children].filter((el) => el !== rootRef.current && !el.inert);
-        html.style.setProperty('--menu-scrollbar', `${window.innerWidth - html.clientWidth}px`);
-        html.classList.add('menu-open');
-        others.forEach((el) => {
-          el.inert = true;
-        });
-        unlock.current = () => {
-          html.classList.remove('menu-open');
-          html.style.removeProperty('--menu-scrollbar');
-          others.forEach((el) => {
-            el.inert = false;
-          });
-          unlock.current = null;
-        };
-      }
-      window.lenis?.stop();
-
-      if (interrupted) {
-        gsap.to(sheet, calm ? { opacity: 1, duration: 0.2 } : { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power3.out' });
-        if (line.progress() < 1) line.timeScale(1).play();
-      } else {
-        line.timeScale(1).restart();
-      }
-      return undefined;
-    }
-
-    if (!shown.current) return undefined; // first render
-    line.pause();
-    window.lenis?.start();
-    gsap.to(sheet, {
-      ...(calm
-        ? { opacity: 0, duration: 0.2, ease: 'none' }
-        : { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.8, ease: 'expo.inOut' }),
-      onComplete: () => {
-        shown.current = false;
-        gsap.set(sheet, { visibility: 'hidden' });
-        unlock.current?.();
-        setLit(false);
-      },
-    });
-    return undefined;
-  }, [open]);
-
   // Leaving the page while the menu is up must not leave it locked
-  useEffect(() => () => unlock.current?.(), []);
+  useEffect(
+    () => () => {
+      roll.current?.kill();
+      unlock.current?.();
+    },
+    []
+  );
 
   useEffect(() => () => clearTimeout(leaving.current), []);
 
